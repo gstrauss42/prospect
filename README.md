@@ -7,9 +7,9 @@ The value arrives two ways:
 - **A weekly email** of new opportunities, best first, each with why it fits and the next step.
 - **A dashboard** with everything it has found, the sourced research behind it (competitors, market, regulation and news) and the controls to tune it.
 
-![The Prospect dashboard for Personio, with 14 opportunities found from public sources](docs/assets/hero.jpg)
+![A Prospect page for an invented business, with its opportunities listed below a photo of Table Mountain](docs/assets/hero.jpg)
 
-*From a live run on Personio, an HR software company we used as a test because anyone can check the results against public information: 14 opportunities, each linked to its source. Personio isn't our target customer; to see what Thandi would get, sign up with a South African B2B firm's website.*
+*The business, the organisers and the listings in this picture are invented. To see real results, sign up with a South African B2B firm's website.*
 
 ## 1. The problem
 
@@ -68,7 +68,7 @@ You sign up with a business name and website. In about a minute Prospect reads t
 |---|---|---|
 | No time to set up alerts or follow pages | Needs only a name and a website, then one short form | Sign-up. Research takes 41–57 seconds (measured in production) |
 | Found late | First search runs at sign-up, then on a schedule | First opportunities 2–3 minutes after signing up (measured in production) |
-| No single place to watch | Searches the public web across eight focus areas: sales and tenders, partnerships, funding, regulation, market and expansion, events and awards, talent, suppliers | Opportunities tab. Personio: 14 results |
+| No single place to watch | Searches the public web across eight focus areas: sales and tenders, partnerships, funding, regulation, market and expansion, events and awards, talent, suppliers | Opportunities tab. Our live test, on an HR software company: 14 results |
 | Filtering by hand | Each card says why it fits (one sentence addressed to the business), the next step, deadline, value, location and fit strength. Best first | Any opportunity card |
 | Is it real, and still open? | Every title links to its source. Verified means the page itself was read and confirmed open. Unsourced items are dropped | Click a title; look for Verified |
 | Tenders don't suit every business | The search plan follows the business model: procurement for B2B; partner and supplier programmes, expansion, awards and funds for consumer-facing businesses | A consumer-facing test business went from 1 to 7 open opportunities after this change |
@@ -102,7 +102,7 @@ The product must also hit these:
 | Measure | Target | How we measure it | So far |
 |---|---|---|---|
 | Speed | first opportunities within 5 minutes of signing up, for every pilot business | the app's timestamps | 2–3 minutes in production (research 41–57 s, first search 60–81 s) |
-| Volume | at least 5 open opportunities in the first email, for at least 8 of 10 businesses | counted in each first email | 14 opportunities in the Personio run; 7 open for a consumer-facing test business, up from 1 |
+| Volume | at least 5 open opportunities in the first email, for at least 8 of 10 businesses | counted in each first email | 14 opportunities in a live test on an HR software company; 7 open for a consumer-facing test business, up from 1 |
 | Accuracy | every item links to its source and none is past its deadline when sent; at least 90% of profile facts need no correction | an automatic check of each email; edits made at the profile check | every item links to its source; unsourced items are dropped |
 | Tuning | share marked "Not for me" a third lower in week 4 than in week 1 | the feedback stored in the app | the next run uses all feedback; the effect isn't measured yet |
 | Cost | AI and search under US$10 per business per month across the plan mix, which holds while one search costs under about US$0.90 | tokens and searches counted on every pilot run, at Claude Sonnet-class prices | about US$0.83 a search and US$8.80 a month across the plan mix (estimates, section 5) |
@@ -139,7 +139,7 @@ After launch, success means the business case holds: at least one trial in five 
 | Internal metrics | Prospect looks outward. It doesn't analyse the business's own sales or finances. |
 | Consumers as customers | Prospect is sold to businesses. Consumer-facing businesses are in, with their own search plan. |
 | Paywalled or login-only sources | Public pages only, so anyone can check an item by opening its link. |
-| Markets outside South Africa, for now | Research isn't limited to South Africa (the hero run is on Personio, a German company), but the persona, prices and pilot are South African. The US comes later. |
+| Markets outside South Africa, for now | Research isn't limited to South Africa (our live test was on a German company), but the persona, prices and pilot are South African. The US comes later. |
 
 ## 5. Business case: costs and unit economics
 
