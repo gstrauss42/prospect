@@ -154,6 +154,7 @@ pub(crate) fn parse(v: &Value, items: &[ContextItem], today: &str) -> Vec<Opport
             site_icon: String::new(),
             verified: false,
             source: item.source.clone(),
+            only_for: model::OnlyFor::default(),
         };
         if let Some(opp) = opp.sanitized(today) {
             used.push(idx);

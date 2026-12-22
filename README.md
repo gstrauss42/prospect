@@ -7,6 +7,8 @@ The value arrives two ways:
 - **A weekly email** of new opportunities, best first, each with why it fits and the next step.
 - **A dashboard** with everything it has found, the sourced research behind it (competitors, market, regulation and news) and the controls to tune it.
 
+**For people.** Prospect also works for one person. Sign up as yourself, say what you're working on or what would help, and it looks for what is open to you: grants, programmes and free tools for what you're building, or work, bursaries, money to claim and help with home and health. Beside the finds is a guide: who can help, what is worth claiming, and the dates to watch. With a personal account it never looks you up by name, and your name and contact details stay out of everything it searches for. This part is new and nothing about it has been measured yet, so every number below is about businesses.
+
 ![A Prospect page for an invented business, with its opportunities listed below a photo of Table Mountain](docs/assets/hero.jpg)
 
 *The business, the organisers and the listings in this picture are invented. To see real results, sign up with a South African B2B firm's website.*
@@ -74,7 +76,7 @@ You sign up with a business name and website. In about a minute Prospect reads t
 | Tenders don't suit every business | The search plan follows the business model: procurement for B2B; partner and supplier programmes, expansion, awards and funds for consumer-facing businesses | A consumer-facing test business went from 1 to 7 open opportunities after this change |
 | A competitor got there first | Competitors bullseye (by how closely each overlaps), plus Market, Regulation and News tabs, all sourced | Competitors tab |
 | Feeds that never learn | Save, "Not for me" (with undo), "More/Less like this", free-text Steer notes such as "more government tenders", editable profile | Dismiss one, steer, run again, compare |
-| No time to log in | Weekly email digest, best first | Built. Sending needs a mail domain, so it may be off in your demo instance |
+| No time to log in | Weekly email digest, best first | Built, and switched off in the demo |
 
 The dashboard deliberately does not show the business its own overview or products: research uses them to aim the searches, but telling a business about itself adds nothing.
 
@@ -126,7 +128,7 @@ After launch, success means the business case holds: at least one trial in five 
 - Researching the business into a sourced profile the owner checks once.
 - Searching the eight focus areas weekly (or daily, or on request), with a search plan set by the business model.
 - Explaining each opportunity: why it fits, the next step, the deadline and a link to the source.
-- The weekly email and the dashboard. The email is built, but sending needs a mail domain, so it may not reach you from the demo.
+- The weekly email and the dashboard. The email is built, but switched off in the demo.
 - Feedback that tunes the next run. Giving feedback by replying to the email is next.
 
 **Out, and why:**
@@ -137,7 +139,7 @@ After launch, success means the business case holds: at least one trial in five 
 | CRM and contact lists | Owners already track deals somewhere, and lists of people carry duties under POPIA. Prospect finds organisations, not people. |
 | Legal, tax or compliance advice | Regulation changes are flagged with their source, not interpreted. The owner decides with their own advisers. |
 | Internal metrics | Prospect looks outward. It doesn't analyse the business's own sales or finances. |
-| Consumers as customers | Prospect is sold to businesses. Consumer-facing businesses are in, with their own search plan. |
+| Consumers as customers | People can have an account for themselves, but the plan here is priced and measured for businesses only. Consumer-facing businesses are in, with their own search plan. |
 | Paywalled or login-only sources | Public pages only, so anyone can check an item by opening its link. |
 | Markets outside South Africa, for now | Research isn't limited to South Africa (our live test was on a German company), but the persona, prices and pilot are South African. The US comes later. |
 

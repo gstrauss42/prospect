@@ -9,9 +9,9 @@ cargo build --release                # target/release/prospect
 python3 tests/mock/server.py --port 9911   # mock upstreams for local runs and tests
 ```
 
-The real DeepSeek key lives in `/home/gabriel/Documents/opportunity/.env` (git-ignored; also
+The real DeepSeek key lives in `/home/gabriel/Documents/prospect/.env` (git-ignored; also
 readable from any worktree by that absolute path). Load it into a shell with
-`set -a; source /home/gabriel/Documents/opportunity/.env; set +a`.
+`set -a; source /home/gabriel/Documents/prospect/.env; set +a`.
 
 Run the app against the mock (no cost):
 
@@ -23,7 +23,7 @@ DATA_DIR=$(mktemp -d) WEB_DIR=web cargo run -p server
 
 ## The DeepSeek budget — read this
 
-The account has about **US$2.28** in total. It must last through development *and* real use.
+The account had about **US$24.50** left on 22 December 2026. It must last through development *and* real use.
 
 * Automated tests always use the mock (`DEEPSEEK_BASE_URL` → `tests/mock/server.py`). Never let
   a test, loop or script hit the real API by default.
@@ -34,6 +34,17 @@ The account has about **US$2.28** in total. It must last through development *an
   miss), $0.003/M (hit), $0.60/M output — double during peak hours (01–04 and 06–10 UTC,
   weekdays). A whole discovery run is about $0.02–0.05.
 * Keep everything on `deepseek-flash`. Never switch to `deepseek-v4-pro`.
+
+## Two kinds of account
+
+* What a business gets is recorded in `crates/{engine,server,mailer}/tests/golden/`. If one of those
+  tests fails, something changed for businesses. `GOLDEN=record cargo test -p <crate>` rewrites it; do
+  that only when the change is meant, and read the diff.
+* `web/dev/individual.json` is written from `crates/model` for the dev mock, and a test fails when it is
+  out of date. `GOLDEN=record cargo test -p model` writes it again. Never edit it by hand.
+* The samples are two invented people, Kagiso (a founder) and Saroj (retired), on `.example` addresses.
+  Seed them in the dev mock with `POST /__mock/seed {"kind": "individual", "persona": "founder", "state":
+  "dashboard"}`.
 
 ## Conventions
 

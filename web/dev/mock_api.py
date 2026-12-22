@@ -16,11 +16,18 @@ Stdlib only. Development and tests only; never deployed.
 Dev-only controls live under /__mock/ (they are not part of the real API):
 
     GET  /__mock/ping                        -> {"mock": true}
-    POST /__mock/next   {"discover": "fail"|"empty"|"ok", "research": "fail"|"ok"}
-                                             -> the next run of that kind ends that way
+    POST /__mock/next   {"discover": "fail"|"empty"|"ok", "research": "fail"|"ok", "guide": "fail"|"ok"}
+                                             -> the next run of that kind ends that way, for the account that
+                                                is signed in, or for whoever comes next when none is
     POST /__mock/seed   {"state": ..., "email", "password", "business_name", "website", "connections"}
                                              -> creates a business account in a given state and signs in
          states: researching | review | review_failed | loading | dashboard | refreshing | empty | failed
+    POST /__mock/seed   {"kind": "individual", "persona": "founder"|"retired", "state": ..., "facts": [ids], "email", "password"}
+                                             -> the same for a person, Kagiso or Saroj; without "facts" the switch is off
+         more states: guide_building | guide_failed | thin
+         shortcuts: "about" (what they wrote), "guide": "one"|"two"|"empty" (what the guide holds), "cap": 1 (finds at most),
+                    "photo": "ready" (there from the start) | "late" (still looked for when the first search ends),
+                    "next": 3 (seconds until a search starts on its own), "own_searches": 0 (how many they have left today)
     POST /__mock/next   {"microsoft_oauth": false}  -> Microsoft 365 shows as not enabled by the admin
     GET  /__mock/reset-link?email=...        -> {"url": "/reset?token=..."} (the last emailed link)
 """
@@ -92,8 +99,135 @@ SHORT_TYPE = {
 }
 
 
+ME = json.load(open(os.path.join(WEB_DIR, "dev", "individual.json"), encoding="utf-8"))
+ME_IDS = {f["id"] for f in ME["focus_areas"]}
+# Two people, with every find and guide item they get. All organisations are invented. A find reads like the ones for
+# businesses further down: (area, title, organiser, site, place, closes in days, value, score, page read, summary, why, next step).
+PEOPLE = {
+ "founder": {
+  "first_name": "Kagiso", "about": "A booking app for clinics, nights and weekends. clinicqueue.example", "accent": "#0f6b5c",
+  "profile": {"headline": "Engineer building a booking app for clinics", "stage": "idea", "registered": False, "organization": "Clinic Queue", "website": "https://clinicqueue.example", "industry": "Clinic software",
+    "location": "Randburg, South Africa", "reach": "international", "seeking": ["backing", "programmes", "tools"], "interests": ["healthcare"], "skills": ["Java"], "languages": ["English"]},
+  "finds": [
+   ("backing", "Prototype grants for health software, round 3", "Highveld Innovation Fund", "highveldfund.example", "Gauteng, South Africa", 38, "Grant, up to R250 000", 92, True, "Small grants for software that helps clinics and patients. Open to people as well as companies in South Africa.", "It backs clinic software before it has customers, which is where you are.", "Send the two-page plan by the closing date."),
+   ("programmes", "Evening founders programme, autumn intake", "Marula Founders", "marulafounders.example", "Johannesburg, South Africa", 31, "Free", 89, True, "Ten weeks of evening sessions for people with an idea and a day job. It ends with a demo night and takes no share of what you build.", "Sessions start after work, so you can keep your job while you build.", "Apply online with one page about the problem you’re solving."),
+   ("tools", "Cloud credits for first-time builders", "Kitestring Cloud", "kitestring.example", "Online", None, "US$5 000 in credits", 86, False, "Hosting, a database and email for software that isn’t earning yet. The credits last twelve months.", "Your prototype could run on it without a hosting bill.", "Sign up with the web address of your project."),
+   ("customers", "Clinic group looking for booking pilots", "Sandveld Clinics", "sandveldclinics.example", "Western Cape, South Africa", 24, "Paid pilot, R60 000", 84, True, "Eleven clinics want to try online bookings at two of their front desks for three months, for a fixed fee.", "They want exactly the problem you are solving, and will pay to test it.", "Send a two-page bid with your price for one clinic."),
+   ("programmes", "Health software pitch night", "Randburg Makers’ Hall", "makershall.example", "Randburg, South Africa", 17, "Free", 78, True, "Eight people show what they are building, and get written notes from nurses, buyers and investors.", "It is in your town, and the panel only hears health products.", "Enter with a one-page summary."),
+   ("tools", "Desk days for people building something new", "Fourways Commons", "fourwayscommons.example", "Fourways, South Africa", None, "Free, two days a week", 74, True, "A desk, good internet and a meeting room, for six months at a time.", "A quiet place to work near home on the days you build.", "Fill in the short form and choose your two days."),
+   ("backing", "Pre-seed cheques for African health software", "Dassie Capital", "dassiecapital.example", "Johannesburg, South Africa", None, "R500 000 to R2 million, for a share", 72, True, "An early-stage fund that takes a small share in young health software companies.", "They invest before revenue. Worth knowing for when you have first users.", "Write to them once a few clinics are using it."),
+   ("work", "Java developer, three-month health records project", "Quillbark Digital", "quillbark.example", "From home", 12, "R650 an hour", 70, True, "About fifteen hours a week, moving a hospital group’s records to a new system.", "It uses your Java and teaches you how clinics keep records.", "Send your CV and two examples of your code."),
+   ("backing", "Everyday health app prize", "Open Gate Prize", "opengateprize.example", "South Africa", 52, "Prize, R100 000", 68, True, "A yearly prize for apps that make everyday care easier. The judges look at what works, not at company papers.", "Prototypes may enter, so you don’t have to launch first.", "Apply with a three-minute video of your prototype."),
+   ("programmes", "Mentor hours with health founders", "Stoep Mentors", "stoepmentors.example", "Online", None, "Free", 66, True, "One-to-one calls with founders who have sold software to clinics and hospitals.", "An hour a month with someone who has sold to clinics before.", "Book an hour and bring one question."),
+   ("study", "Short course: the rules for health apps", "Vaalbank College", "vaalbank.example", "Online", 45, "Course, R1 200", 60, True, "Four evenings on privacy, consent and patient records, with a checklist to take away.", "It covers patient records, which a booking app has to get right.", "Register before the class fills up."),
+   ("other", "Open data on clinic waiting times", "Civic Numbers", "civicnumbers.example", "South Africa", None, "", 55, True, "A free table of waiting times at public clinics, brought up to date four times a year.", "It would show you which clinics need booking most.", "Download the table and sort it by town.")],
+  "more": [
+   ("tools", "Bookkeeping basics for first founders", "Ledger Room", "ledgerroom.example", "Online", 20, "Free", 71, True, "One evening on invoices, receipts and keeping your own money apart from the project’s.", "A short evening session before you register anything.", "Save a seat on their site."),
+   ("customers", "Testers wanted: scheduling tools for nurses", "Sandveld Clinics", "sandveldclinics.example", "Western Cape, South Africa", 15, "Free access to 40 nurses", 69, True, "Forty nurses try out scheduling tools for two weeks and say what works and what doesn’t.", "You could watch real users try your booking screens.", "Email the project nurse with a link to your screens."),
+   ("programmes", "Founders’ breakfast, Johannesburg", "Marula Founders", "marulafounders.example", "Johannesburg, South Africa", 9, "Free", 62, True, "An hour of short talks and coffee before work, once a month.", "Easy to reach, and most people there are at your stage.", "RSVP by the evening before.")],
+  # Finds limited to a group, with their limit. The summary gives it as the programme's own rule, and no reason is given.
+  "limited": [
+   ([["youth"]], ("backing", "Youth enterprise grant", "Province Youth Office", "provinceyouth.example", "Gauteng, South Africa", 41, "Grant, up to R100 000", 81, True, "Money for equipment, stock or a website for a new business. For South African citizens aged 18 to 35.", "", "Fill in the two-page form.")),
+   ([["township_or_rural"]], ("backing", "Township founders’ launch fund", "Kasi Launch", "kasilaunch.example", "South Africa", 55, "Grant, up to R80 000", 76, True, "A launch grant and six months with a mentor. For founders who live and trade in a township.", "", "Apply online with your trading address.")),
+   ([["equity", "woman"]], ("backing", "Growth fund for Black women in technology", "Umthunzi Fund", "umthunzi.example", "South Africa", 63, "Part loan, up to R500 000", 64, False, "Part loan, part grant, for technology businesses that want to hire. For businesses owned and run by Black women.", "", "Send the enquiry form."))],
+  "guide": {
+   # (when, name, short name, what it is, summary, how to start, page)
+   "people": [
+    ("now", "Highveld Innovation Fund", "Highveld Fund", "Public fund, Gauteng", "Small grants for prototypes and first pilots. Takes people as well as companies.", "Read the last round’s winners before you write your plan.", "highveldfund.example/about"),
+    ("now", "Stoep Mentors", "", "Mentor network, online", "Founders who have sold to clinics give an hour a month, free of charge.", "Book one hour, and bring one question.", "stoepmentors.example/about"),
+    ("now", "Randburg Makers’ Hall", "Makers’ Hall", "Workspace and events", "Desks, a test room and open evenings for people who are building something.", "Go to an open evening before you apply for a desk.", "makershall.example/visit"),
+    ("next", "Marula Founders", "", "Evening programme", "Ten weeks of evening sessions, twice a year, with a small group at the same stage.", "Ask to sit in on a session.", "marulafounders.example/about"),
+    ("next", "Sandveld Clinics", "", "Clinic group, Western Cape", "Eleven clinics that try new software at two front desks before they buy it.", "Email the operations lead with a two-minute recording.", "sandveldclinics.example/suppliers"),
+    ("later", "Dassie Capital", "", "Early-stage fund", "Takes a small share in health software that people already use.", "Write to them once ten clinics have used it.", "dassiecapital.example/criteria")],
+   # (title, value, who, summary, how to claim, page, the page's title[, limit])
+   "claims": [
+    ("Free trademark clinic", "Free", "For founders who haven’t registered a trademark.", "A one-hour session on naming and protecting what you’re building.", "Book online. Bring your name and logo.", "ipclinic.example/book", "Trademark clinic"),
+    ("Company registration help", "Free", "For people registering a first company.", "Someone sits with you, checks the name and files the forms the same day.", "Take your ID and two possible names.", "firstcompany.example/help", "First Company Desk"),
+    ("Tax relief for small companies", "", "For companies under the yearly sales limit.", "A lower rate on the first part of each year’s profit.", "Ask for the form when you register for tax.", "revenue.example/small-companies", "Small company tax"),
+    ("Accounting software, first year", "Free", "For companies under two years old.", "Invoices, receipts and VAT in one place for twelve months.", "Sign up with your registration number.", "ledgerroom.example/first-year", "Ledger Room")],
+   # (title, kind, in how many days, last time, place, summary, page, the page's title)
+   "dates": [
+    ("Provisional tax: second payment", "due", 66, None, "South Africa", "Only if you earn something besides your salary.", "revenue.example/provisional-tax", "Provisional tax"),
+    ("Prototype grants, round 4", "opens", 90, None, "Gauteng", "The round after the one that is open now.", "highveldfund.example/rounds", "Highveld Innovation Fund"),
+    ("New rules for storing patient records", "rule", 100, None, "South Africa", "Software that keeps patient records must show who opened them.", "healthrules.example/records", "Patient records rules"),
+    ("Founders programme, winter intake", "opens", None, "2026-07-13", "Online", "", "marulafounders.example/intakes", "Marula Founders")]}},
+ "retired": {
+  "first_name": "Saroj", "about": "I taught maths for thirty years and I'm retired. Looking for help paying for my grandson's first year at varsity.", "accent": "#4d7c0f",
+  # Her words don't say where she lives, so the draft leaves that open and she types it on the form.
+  "profile": {"headline": "Retired maths teacher who still tutors", "stage": "retired", "location": "", "reach": "national",
+    "seeking": ["claims", "study", "health", "home", "community"], "interests": ["gardening", "choir"], "skills": ["maths teaching"]},
+  "types": {"location": "Pietermaritzburg, South Africa"},
+  "finds": [
+   ("study", "First-year bursary for science and teaching students", "Midlands Bursary Trust", "midlandsbursary.example", "KwaZulu-Natal, South Africa", 29, "Bursary, full fees", 91, True, "Covers fees and books for first-year students in teaching and science. For South African citizens with a university place.", "You asked for help with first-year fees, and this covers them in full.", "Send the form with the student’s Grade 12 results."),
+   ("home", "Property rates rebate, 2027 round", "Valley Municipality", "valleylocal.example", "Pietermaritzburg, South Africa", 60, "Rebate, up to half your rates", 88, True, "A yearly cut in property rates for people who live in the home they own. It isn’t automatic.", "It is for homes in your municipality, and you apply once a year.", "Take the form and a rates bill to the municipal office."),
+   ("community", "Saturday maths tutors wanted", "Reading Room Trust", "readingroom.example", "Howick, South Africa", 20, "Volunteer, travel paid", 84, True, "Two hours on Saturday mornings with small groups in Grades 11 and 12.", "They need maths teachers, and it is a short drive away.", "Send a short note about your years of teaching."),
+   ("health", "Eye tests at Clinic Week", "Valley Health Week", "valleyhealth.example", "Pietermaritzburg, South Africa", 14, "Free", 80, True, "Eye tests and pressure checks at the public clinics, every morning of the week.", "It is near you, and you don’t need a referral.", "Phone to book a morning."),
+   ("home", "Geyser blankets and ceiling insulation", "Midlands Energy Office", "midlandsenergy.example", "Pietermaritzburg, South Africa", None, "Free fitting", 77, False, "A team fits a geyser blanket and ceiling insulation in older houses, street by street.", "They are working through your area this summer.", "Phone the energy office and give your street name."),
+   ("work", "Exam marking, March session", "Midlands Exam Office", "examoffice.example", "From home", 26, "R95 a script", 75, True, "Two weeks of marking Grade 12 maths, after a day of training.", "Paid work from home that uses your years in the classroom.", "Send your CV and teaching certificate."),
+   ("claims", "Check for unclaimed pension money", "Unclaimed Benefits Desk", "unclaimedbenefits.example", "South Africa", None, "Free to check", 73, False, "Looks through old pension funds for money that was never paid out.", "Former employers often hold money people don’t know about.", "List the schools you worked for, then look up each one."),
+   ("community", "Small grants for community gardens", "Green Verge Fund", "greenverge.example", "South Africa", 47, "Grant, up to R20 000", 70, True, "Pays for tools, water tanks and seedlings. Open to schools, streets and clubs with a piece of ground to use.", "You listed gardening, and a street or a school can apply.", "Fill in the form with a sketch of the garden."),
+   ("home", "Solar geyser rebate", "Midlands Energy Office", "midlandsenergy.example", "KwaZulu-Natal, South Africa", 75, "Rebate, up to R6 000", 66, True, "Money back on a solar geyser from a listed installer. One rebate for each home.", "It pays part of the cost once the geyser is fitted.", "Keep the invoice, then claim online."),
+   ("community", "Evening of music for beginners", "Valley Choir", "valleychoir.example", "Pietermaritzburg, South Africa", 11, "Free", 62, True, "An easy evening of singing together, with tea halfway.", "No reading of music needed, and it is in town.", "Put your name down at the door."),
+   ("study", "Travel help for first-year students", "Midlands Bursary Trust", "midlandsbursary.example", "KwaZulu-Natal, South Africa", 40, "Grant, R4 500 a term", 61, True, "Bus and taxi fares between home and campus. For first-year students who live more than 10 km away.", "It sits on top of a fees bursary, so both can be asked for.", "Apply once the university place is confirmed."),
+   ("health", "Carers’ tea and advice morning", "Carers’ Circle", "carerscircle.example", "Pietermaritzburg, South Africa", None, "Free", 58, True, "People who look after family meet over tea and share what helped them.", "Local people who know which help is worth asking for.", "Go along on the first Tuesday of the month.")],
+  "more": [
+   ("study", "Smartphone class at the library", "Central Library", "centrallibrary.example", "Pietermaritzburg, South Africa", 18, "Free", 68, True, "Two mornings on messages, photos and banking safely.", "Small groups, in the morning, with help on your own phone.", "Sign up at the front desk."),
+   ("community", "Reading buddies for Grade 3", "Reading Room Trust", "readingroom.example", "Pietermaritzburg, South Africa", 22, "Volunteer", 65, True, "Read with the same two or three children every week for a term.", "An hour a week at a school near you.", "Fill in the volunteer form."),
+   ("claims", "Free will-writing week", "Valley Advice Office", "valleyadvice.example", "Pietermaritzburg, South Africa", 33, "Free", 63, True, "Lawyers write simple wills at no charge, one week a year.", "It is once a year, and places go quickly.", "Book half an hour with one of the lawyers.")],
+  "limited": [
+   ([["senior"]], ("study", "Computer classes for over-60s", "Central Library", "centrallibrary.example", "Pietermaritzburg, South Africa", 25, "Free", 79, True, "Morning classes in small groups, from email to video calls. For residents over 60.", "", "Phone the library desk to keep a seat.")),
+   ([["senior"]], ("health", "Dental days for pensioners", "Valley Health Week", "valleyhealth.example", "Pietermaritzburg, South Africa", 14, "Free", 72, True, "Check-ups and simple treatment during Clinic Week. For people who get a pension.", "", "Take your ID and your pension card on the day.")),
+   ([["income"]], ("study", "Fees grant for lower-income homes", "Midlands Bursary Trust", "midlandsbursary.example", "KwaZulu-Natal, South Africa", 36, "Bursary, full fees", 71, True, "Pays first-year fees in full. For homes with an income under R350 000 a year.", "", "Send the form with proof of income."))],
+  "guide": {
+   "people": [
+    ("now", "Valley Advice Office", "", "Free advice office", "Helps residents fill in rebate and grant forms, in English and isiZulu.", "Walk in on a weekday morning with your ID and a rates bill.", "valleyadvice.example/visit"),
+    ("now", "Midlands Bursary Trust", "Bursary Trust", "Bursaries for first-years", "Pays first-year fees, and knows which other funds are open.", "Phone before the forms open, and ask what to prepare.", "midlandsbursary.example/contact"),
+    ("next", "Valley Municipality, rates desk", "Rates desk", "Municipal office", "Works out what a rebate would take off your bill.", "Ask for the rebate form and the date it closes.", "valleylocal.example/rates-desk"),
+    ("next", "Carers’ Circle", "", "Volunteer group", "People who look after family meet, talk and pass on what they know.", "Go to one morning and see if it suits you.", "carerscircle.example/about")],
+   "claims": [
+    ("Medicine delivery", "Free", "For patients of the public clinics.", "Repeat medicine brought to your door, or to a shop near you.", "Ask at the clinic’s pharmacy window.", "valleyhealth.example/medicine", "Medicine delivery"),
+    ("Library books brought to your door", "Free", "For residents who can’t get to the library.", "Books and audiobooks, swapped every three weeks.", "Phone the library desk, or ask someone to sign you up.", "centrallibrary.example/to-your-door", "Central Library"),
+    ("Half-price bus travel", "Half price", "For residents over 60.", "A travel card for the local buses, renewed every two years.", "Take your ID to the ticket office in the bus station.", "valleylocal.example/buses", "Bus travel cards", [["senior"]])],
+   "dates": [
+    ("Clinic Week", "happens", 14, None, "Pietermaritzburg", "Free tests and check-ups at the public clinics.", "valleyhealth.example/clinic-week", "Valley Health Week"),
+    # On purpose the page of her rates find: once she saves that, it takes this one's place.
+    ("Rates rebate closes", "closes", 60, None, "Pietermaritzburg", "The form has to be at the municipal office by then.", "valleylocal.example/property-rates-rebate-2027-round", "Valley Municipality"),
+    ("Government bursary, next year’s round", "opens", None, "2026-09-16", "South Africa", "The dates usually come out a few weeks before.", "nationalbursary.example/apply", "National bursary")]}},
+}
+# Sites of public bodies, and sites that show nothing without signing in.
+OFFICIAL = {"highveldfund.example", "provinceyouth.example", "valleylocal.example", "midlandsenergy.example"}
+SIGN_IN_ONLY = {"linkedin.com", "facebook.com", "instagram.com"}
+
+
+def fits(limit, ticks):
+    return not limit or (ticks is not None and any(all(t in ticks for t in group) for group in limit))
+
+
+def person_guide(who):
+    """The guide as stored, limits included: `me_person` leaves out what isn't for them."""
+    g = PEOPLE[who]["guide"]
+    src = lambda page, title: {"url": "https://" + page, "title": title, "date": iso_in(-20)}
+    return {
+        "people": [{"name": name, "short": short, "kind": kind, "when": when, "summary": summary, "start": start, "source": src(page, name)}
+                   for when, name, short, kind, summary, start, page in g["people"]],
+        "claims": [{"title": title, "value": value, "who": rule, "summary": summary, "how": how, "source": src(page, site), "only_for": limit[0] if limit else []}
+                   for title, value, rule, summary, how, page, site, *limit in g["claims"]],
+        "dates": [{"title": title, "kind": kind, "date": iso_in(days), "last": last, "place": place, "summary": summary, "source": dict(src(page, site), date=None)}
+                  for title, kind, days, last, place, summary, page, site in g["dates"]],
+        "updated_at": now(),
+    }
+
+
+def read_links(links):
+    """What the draft could open: four pages of a home page, one of any other link, nothing of a site behind a sign-in."""
+    site = lambda url: re.sub(r"^www\.", "", urlsplit(url).netloc)
+    pages = [[url + p for p in ("", "/about", "/clinics", "/pricing")] if urlsplit(url).path in ("", "/") else [url] for url in links if site(url) not in SIGN_IN_ONLY]
+    return {"confidence": 0.0, "summary": "", "sources": sum(pages, []), "researched_at": now(), "missed": [site(u) for u in links if site(u) in SIGN_IN_ONLY]}
+
+
 def meta_json():
     return {
+        "individual": ME,
         "opportunity_types": [{"id": i, "label": l, "hint": h} for i, l, h in OPPORTUNITY_TYPES],
         "stages": [{"id": i, "label": l} for i, l in STAGES],
         "reach": [{"id": i, "label": l} for i, l in REACH],
@@ -101,6 +235,7 @@ def meta_json():
         "ai_models": AI_MODELS,
         "ai_ready": True,
         "email_live": False,
+        "email_digests": False,
         "version": VERSION,
     }
 
@@ -299,7 +434,7 @@ def make_opportunity(t, published_days_ago=9):
     cat, title, org, site, loc, dl, value, score, verified, summary, why, action = t[:12]
     source, url = (t[12], t[13]) if len(t) > 12 else ("", "")
     deadline = iso_in(dl)
-    if deadline:
+    if deadline and not action.endswith("."):  # a person's next step is a whole sentence
         action = f"{action} by {date.fromisoformat(deadline).strftime('%-d %B')}"
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60]
     return {
@@ -331,6 +466,8 @@ def pw_hash(pw):
 
 
 def user_json(u):
+    if u.get("kind") == "individual":
+        return {k: u[k] for k in ("id", "kind", "email", "first_name", "created_at", "onboarding")}
     return {k: u[k] for k in ("id", "email", "business_name", "website", "created_at", "onboarding")}
 
 
@@ -344,7 +481,7 @@ def theme_json(u):
     has_photo = t["photo"] and t["version"] > 0
     return {
         "label": t["label"], "accent": t["accent"],
-        "image_url": f"/api/theme/image?v={t['version']}" if has_photo else None,
+        "image_url": f"/api/theme/image?v={str(u['id']) + '-' if u.get('kind') == 'individual' else ''}{t['version']}" if has_photo else None,
         "credit": PHOTO_CREDIT if has_photo else None,
         "source_url": PHOTO_SOURCE if has_photo else None,
         "status": t["status"],
@@ -421,6 +558,12 @@ def user_opps(uid):
 
 def item_json(o, latest_id):
     d = dict(o["data"])
+    if STATE["users"][o["user_id"]].get("kind") == "individual":
+        # Their page never says which group a find is for, and loads nothing from the site behind it.
+        d.pop("only_for", None)
+        d["site_icon"] = ""
+        if urlsplit(d["url"]).netloc in OFFICIAL:
+            d["official"] = True
     d.update({"id": o["id"], "status": o["status"], "is_new": o["first_seen_run"] == latest_id,
               "vote": o["vote"], "first_seen_at": o["first_seen_at"]})
     return d
@@ -431,7 +574,9 @@ def item_json(o, latest_id):
 PALETTE = ["#1d6b57", "#1e4fa3", "#9a3412", "#0f766e", "#a16207", "#be123c", "#4d7c0f", "#6d28d9"]
 
 
-def theme_for(profile):
+def theme_for(profile, photo=False):
+    if profile.get("kind") == "individual":  # a founder's field, anyone else's town; a photo only when the seed asks for one
+        return profile["industry"].title() or profile["location"].split(",")[0], PEOPLE["founder" if profile["industry"] else "retired"]["accent"], photo
     words = " ".join([profile["headline"], " ".join(profile["interests"]), " ".join(profile["skills"])]).lower()
     if any(w in words for w in FOOD_WORDS) or any(w in profile.get("industry", "").lower() for w in FOOD_WORDS):
         return (profile.get("industry") or "Food & catering"), "#c2410c", True
@@ -442,8 +587,10 @@ def theme_for(profile):
 
 
 def start_theme_build(u, ready_at, pending=None):
-    label, accent, photo = pending or theme_for(u["profile"])
+    label, accent, photo = pending or theme_for(u["profile"], bool(u.get("photo")))
     t = u["theme"]
+    if u.get("photo") == "late":
+        ready_at += 60 / SPEED
     if pending is None and t["status"] == "ready" and t["subject"] == label:
         return
     t.update({"status": "building", "ready_at": ready_at, "pending": (label, accent, photo), "subject": label})
@@ -505,13 +652,15 @@ def theme_steps():
 def start_run(u, kind, trigger, hints=""):
     rid = new_id()
     first = kind == "discover" and not user_runs(u["id"], "discover")
-    if kind == "discover":
+    if u.get("kind") == "individual" and kind != "theme":
+        steps, duration = person_steps(u, kind)
+    elif kind == "discover":
         steps, duration = discover_steps(u, first)
     elif kind == "research":
         steps, duration = research_steps(u, hints)
     else:
         steps, duration = theme_steps()
-    outcome = STATE["next_outcome"].pop(kind, "ok")
+    outcome = u.get("next_outcome", {}).pop(kind, None) or STATE["next_outcome"].pop(kind, "ok")
     r = {
         "id": rid, "user_id": u["id"], "kind": kind, "status": "queued", "trigger": trigger,
         "created_at": now(), "started_at": None, "finished_at": None,
@@ -524,7 +673,7 @@ def start_run(u, kind, trigger, hints=""):
     if kind == "discover" and (first or trigger == "profile"):
         start_theme_build(u, time.time() + 5.6 / SPEED)
     if kind == "theme":
-        label, accent, photo = theme_for(u["profile"])
+        label, accent, photo = theme_for(u["profile"], bool(u.get("photo")))
         start_theme_build(u, time.time() + (duration + 0.6) / SPEED, (label, accent, photo))
     return r
 
@@ -558,7 +707,13 @@ def finish_failed(u, r):
     r["status"] = "failed"
     r["finished_at"] = now()
     r["progress"] = {"stage": "failed", "message": "Stopped", "percent": r["progress"].get("percent", 0)}
-    if r["kind"] == "research":
+    if u.get("kind") == "individual" and r["kind"] != "theme":
+        r["error"] = {"research": "We couldn't finish drafting your profile. What you wrote is still here, further down.",
+                      "discover": "The search service didn't respond in time, so this search stopped early. Everything on your page is safe. Try again in a few minutes.",
+                      "guide": "We couldn't refresh your guide this time. What you had is still here."}[r["kind"]]
+        if u["onboarding"] == "researching":
+            u["onboarding"] = "review"
+    elif r["kind"] == "research":
         r["error"] = ("We couldn't read enough about your business on the public web. "
                       "Fill in the profile below and we'll take it from there.")
         if u["onboarding"] == "researching":
@@ -575,7 +730,13 @@ def finish_failed(u, r):
 def finish_done(u, r):
     r["status"] = "done"
     r["finished_at"] = now()
-    if r["kind"] == "research":
+    if u.get("kind") == "individual" and r["kind"] == "research":
+        own = {k: u["profile"][k] for k in ("goals", "links")}
+        u["profile"] = sanitize_person({**PEOPLE[u["who"]]["profile"], **own, "research": read_links(own["links"])})
+        u["onboarding"] = "review"
+    elif r["kind"] == "guide":
+        u["guide"] = person_guide(u["who"])
+    elif r["kind"] == "research":
         drafted = drafted_profile(u, r["_hints"])
         if u["onboarding"] == "ready":
             for k, v in drafted.items():
@@ -587,6 +748,8 @@ def finish_done(u, r):
         u["intel"] = drafted_intel(u)
     elif r["kind"] == "discover":
         r["summary"] = apply_discovery(u, r)
+        if u.get("kind") == "individual" and u["guide"] is None and u.pop("no_guide", None) is None:
+            u["guide"] = person_guide(u["who"])
         for prov, conn in u["connections"].items():
             target = {"slack": "https://slack.com/api/search.messages", "microsoft": "https://graph.microsoft.com/v1.0/me/messages",
                       "confluence": conn["account"]["url"] + "/wiki/rest/api/search"}[prov]
@@ -602,6 +765,22 @@ def finish_done(u, r):
 
 def apply_discovery(u, r):
     existing = user_opps(u["id"])
+    if u.get("kind") == "individual":
+        ticks, P = u["profile"].get("facts"), PEOPLE[u["who"]]
+        rows = [] if r["_outcome"] == "empty" else [([], t) for t in P["finds"][: u["cap"]] + (P["more"] if existing else [])]
+        rows += [x for x in P["limited"] if fits(x[0], ticks)]
+        have, new = {o["data"]["url"] for o in existing}, 0
+        for limit, t in rows:
+            data = dict(make_opportunity(t, 4), only_for=limit)
+            if data["url"] in have:
+                continue
+            if not have and not new:  # an address the search service sent: stored, never passed on
+                data["site_icon"] = "https://icons.example/" + urlsplit(data["url"]).netloc + ".png"
+            new, oid = new + 1, new_id()
+            STATE["opps"][oid] = {"id": oid, "user_id": u["id"], "data": data, "status": "active", "vote": 0, "first_seen_run": r["id"], "last_seen_run": r["id"], "first_seen_at": now()}
+        u["left_out"] = sum(not fits(limit, ticks) for limit, _ in P["limited"])
+        listed = [o for o in user_opps(u["id"]) if o["status"] in ("active", "saved")]
+        return {"new": new, "refreshed": len(listed) - new, "expired": 0, "total": len(listed)}
     urls = {o["data"]["url"] for o in existing}
     if r["_outcome"] == "empty":
         live = [o for o in existing if o["status"] in ("active", "saved")]
@@ -727,6 +906,8 @@ def drafted_intel(u):
 def tick_user(u):
     for r in sorted(user_runs(u["id"]), key=lambda r: r["id"]):
         tick_run(r)
+    if u.get("kind") == "individual":
+        tick_person(u)
     t = u["theme"]
     if t["status"] == "building" and t.get("ready_at") is not None and time.time() >= t["ready_at"]:
         complete_theme(u)
@@ -734,7 +915,207 @@ def tick_user(u):
 
 # --- Seeding (dev-only, for screenshots and fast tests) -------------------------------------
 
+# --- People -------------------------------------------------------------------------------------
+
+def person_steps(u, kind):
+    P = PEOPLE[u["who"]]
+    if kind == "guide":
+        return [(0.0, "planning", "Planning where to look", 5), (1.0, "searching", "Searching: " + ("startup incubators in Gauteng" if u["who"] == "founder" else "advice offices in KwaZulu-Natal"), 30),
+                (2.4, "reviewing", "Writing your guide", 70), (3.6, "saving", "Saving your guide", 97)], 4.2
+    if kind == "research":
+        hosts = [h.split("/")[2] for h in u["profile"]["links"]]
+        read = [(1.0 + 1.2 * i, "researching", f"Reading {h}", 20 + 15 * i) for i, h in enumerate(hosts)]
+        t = 1.2 + 1.2 * len(hosts)
+        return [(0.0, "researching", "Reading what you wrote", 3), *read, (t, "researching", "Drafting your profile for you to check", 70)], t + 2.5
+    city = u["profile"]["location"].split(",")[0]
+    more = [(4.6, "searching", "Searching: more programmes near you", 42)] if set(u["profile"].get("facts") or []) - {"equity", "disability"} else []
+    look = ["health software grants in Gauteng", "evening founders programmes in Johannesburg", "cloud credits for first-time builders"] if u["who"] == "founder" else ["first-year bursaries in KwaZulu-Natal", f"rates rebates in {city}", f"volunteer tutors in {city}"]
+    return [(0.0, "planning", "Reading your profile", 4), (1.0, "planning", "Planning 14 searches", 9),
+            *[(2.0 + i, "searching", f"Searching: {q}", 20 + 9 * i) for i, q in enumerate(look)], *more,
+            (5.0, "guide", "Building your guide: who can help, what to claim, key dates", 44), (6.2, "reviewing", "Reviewing 74 results", 60),
+            (7.6, "verifying", "Reading the top pages to confirm they're still open", 80), (8.8, "saving", "Saving your finds", 96)], 10.0
+
+
+def sanitize_person(p):
+    p = p if isinstance(p, dict) else {}
+    out = sanitize_profile(p)
+    out["kind"] = "individual"
+    out["stage"] = p.get("stage") if p.get("stage") in {s["id"] for s in ME["stages"]} else ""
+    out["seeking"] = [i for i in dict.fromkeys(p.get("seeking") or []) if i in ME_IDS and i != "other"]
+    if isinstance(p.get("registered"), bool):
+        out["registered"] = p["registered"]
+    if isinstance(p.get("facts"), list):
+        out["facts"] = [f["id"] for f in ME["facts"] if f["id"] in p["facts"]]
+    if out["research"] and (p["research"] or {}).get("missed"):
+        out["research"]["missed"] = p["research"]["missed"]
+    return out
+
+
+def tick_person(u):
+    """What the server's schedule does for a person: closed finds leave the list unless they are saved, and a search that was
+    waiting for another one, or is due, starts."""
+    for o in user_opps(u["id"]):
+        if o["status"] == "active" and (o["data"]["deadline"] or "9") < date.today().isoformat():
+            o["status"] = "expired"
+    if active_run(u["id"]) or u["onboarding"] != "ready":
+        return
+    if u.get("then"):
+        start_run(u, "discover", u.pop("then"))
+    elif u["next_run_at"] and u["next_run_at"] <= now():
+        start_run(u, "discover", "schedule")
+        u["next_run_at"] = now() + interval(u["frequency"])
+
+
+def used_up(u):
+    """A person's own searches in a day: "Look again", changes to the profile and steering count together."""
+    own = [r for r in user_runs(u["id"], "discover") if r["trigger"] in ("manual", "profile", "steer") and r["created_at"] > now() - 86400]
+    return len(own) >= u["own_searches"]
+
+
+def ask_for_search(u, trigger):
+    """One at a time: a change while a run is under way gets a search of its own the moment that one ends."""
+    run, limited = active_run(u["id"]), trigger != "signup" and used_up(u)
+    if run and not limited and (run["status"] == "running" or run["kind"] != "discover"):
+        u["then"] = trigger
+    return run or (None if limited else start_run(u, "discover", trigger))
+
+
+def first_name_from(v):
+    raw = v.strip() if isinstance(v, str) else ""
+    v = squash(raw)
+    if not v:
+        raise ApiError("validation", "Enter your first name.", "first_name")
+    if len(v) > 40 or re.search(r'[\d./:@<>\\"#\x00-\x1f\x7f]', raw):
+        raise ApiError("validation", "Just your first name: up to 40 characters, no numbers, dots or web addresses.", "first_name")
+    return v
+
+
+def own_words(v, field):
+    v = (v if isinstance(v, str) else "").strip()
+    if len(v) > 1000:
+        raise ApiError("validation", f"That's {len(v) - 1000} characters over. Keep the main points.", field)
+    return v
+
+
+def make_person(who, first_name, email, password, words):
+    u = make_user("", "", email, password)
+    links = ["https://" + m for m in re.findall(r"(?<![\w@./])((?:[a-z0-9-]+\.)+(?:example|co\.za|com|org|dev)(?:/[\w./-]*)?)", words, re.I)][:5]
+    u.update({"kind": "individual", "first_name": first_name, "who": who, "guide": None, "cap": 99, "own_searches": 6, "left_out": 0, "email_digest": False,
+              "profile": sanitize_person({"goals": words, "links": links})})
+    return u
+
+
+def signup_person(ctx, b):
+    first = first_name_from(b.get("first_name"))
+    about = own_words(b.get("about"), "about")
+    if not about:
+        raise ApiError("validation", "Tell us what you're working on or what would help. One line is enough.", "about")
+    email, password = validate_email(b.get("email")), validate_password(b.get("password"))
+    if find_user_by_email(email):
+        raise ApiError("conflict", "That email already has an account. Sign in, or use a different email for this one.", "email")
+    u = make_person("founder" if re.search(r"\bapp\b|startup|build", about, re.I) else "retired", first, email, password, about)
+    start_run(u, "research", "signup")
+    ctx.set_cookie = session_cookie(new_session(u["id"]))
+    return json_resp({"user": user_json(u)}, 201)
+
+
+def save_person(u, b):
+    if u["onboarding"] == "researching":
+        raise ApiError("conflict", "We're still reading what you gave us. This usually takes under a minute.")
+    sent = b.get("profile") if isinstance(b.get("profile"), dict) else {}
+    first = first_name_from(b["first_name"]) if "first_name" in b else u["first_name"]
+    old = u["profile"]
+    p = sanitize_person({**old, **sent, "research": old["research"]})
+    if not p["location"]:
+        raise ApiError("validation", "Add your town or city and country, so we only show what's open to you there.", "location")
+    if not re.search(r"[^\W\d_]", p["location"]) or any(x in p["location"] for x in ("://", "@", "www.")):
+        raise ApiError("validation", "We need a town or city here, like Soweto, South Africa.", "location")
+    if squash(sent.get("website") or "") and not p["website"]:
+        raise ApiError("validation", "That doesn't look like a web address. Try something like example.com.", "website")
+    p["goals"] = own_words(sent.get("goals", old["goals"]), "goals")
+    if profile_is_empty(p):
+        raise ApiError("validation", "We need a little more to go on. Fill in \"Who are you, in a line?\" or tick something under \"What would help?\".", "headline")
+    searched = lambda q: {k: v for k, v in q.items() if k not in ("organization", "website", "links", "facts", "research")}
+    new_tick = set(p.get("facts") or []) - set(old.get("facts") or [])
+    if ("facts" in p) != ("facts" in old):
+        u.setdefault("consent", {}).update({"facts_at": now(), "facts_notice": 1} if "facts" in p else {"facts_off_at": now()})
+    u["profile"], u["first_name"] = p, first
+    for o in user_opps(u["id"]):
+        if o["status"] != "saved" and not fits(o["data"]["only_for"], p.get("facts")):
+            STATE["opps"].pop(o["id"])
+    search = bool(new_tick) or searched(old) != searched(p)
+    if u["onboarding"] == "review":
+        u["onboarding"] = "ready"
+        run = ask_for_search(u, "signup")
+    else:
+        run = ask_for_search(u, "profile") if search else active_run(u["id"])
+    return json_resp({"profile": p, "user": user_json(u), "run": run_json(run) if run else None, "search_later": search and run is None})
+
+
+def me_person(u):
+    ticks, g, hidden = u["profile"].get("facts"), u["guide"], 0
+    if g is not None:
+        shown = {k: [x for x in g[k] if fits(x.get("only_for"), ticks)] for k in ("people", "claims", "dates")}
+        hidden = sum(len(g[k]) - len(shown[k]) for k in shown)
+        # Each thing appears once. A person or a claim goes when its page is a find, a date only when they dismissed that find.
+        finds = {o["data"]["url"]: o["status"] for o in user_opps(u["id"])}
+        once = lambda k, x: finds.get(x["source"]["url"]) not in (("dismissed",) if k == "dates" else ("active", "saved", "dismissed"))
+        g = {k: [{a: b for a, b in x.items() if a != "only_for"} for x in shown[k] if once(k, x)] for k in shown}
+        g["updated_at"] = u["guide"]["updated_at"]
+    run, last = active_run(u["id"]), last_finished_run(u["id"])
+    return {"user": user_json(u), "profile": u["profile"], "guide": g, "left_out": 0 if ticks is not None else u["left_out"] + hidden,
+            "settings": settings_json(u), "theme": theme_json(u), "run": run_json(run) if run else None, "last_run": run_json(last) if last else None}
+
+
+def seed_me(body):
+    who, state = body.get("persona") or "founder", body.get("state") or "dashboard"
+    P = PEOPLE[who]
+    u = make_person(who, P["first_name"], body.get("email") or f"{P['first_name'].lower()}-{secrets.token_hex(4)}@mail.example", body.get("password") or "correct horse", body.get("about") or P["about"])
+    u["cap"] = 2 if state == "thin" else body.get("cap") or 99
+    u["photo"], u["own_searches"] = body.get("photo"), body.get("own_searches", 6)
+    if state == "researching":
+        start_run(u, "research", "signup")["_duration"] = 60
+        return u, new_session(u["id"])
+    r = start_run(u, "research", "signup")
+    r["_outcome"] = "fail" if state == "review_failed" else "ok"
+    r["_t0"] -= 100
+    tick_run(r)
+    if state in ("review", "review_failed"):
+        return u, new_session(u["id"])
+    u["onboarding"] = "ready"
+    u["profile"].update(P.get("types", {}))
+    if isinstance(body.get("facts"), list):
+        u["profile"]["facts"] = body["facts"]
+    if state == "loading":
+        start_run(u, "discover", "signup")["_duration"] = 60
+        if u["photo"] == "ready":
+            tick_ready_theme(u)
+        return u, new_session(u["id"])
+    if state in ("guide_building", "guide_failed"):
+        u["no_guide"] = True
+    r = start_run(u, "discover", "signup")
+    r["_outcome"] = {"empty": "empty", "failed": "fail"}.get(state, "ok")
+    r["_t0"] -= 100
+    tick_run(r)
+    if state == "failed":
+        u["guide"] = person_guide(who)
+    else:
+        u["last_run_at"], u["next_run_at"] = now() - 7200, now() + body.get("next", 5 * 86400)
+    if u["guide"]:
+        u["guide"]["updated_at"] = now() - 7200
+    if u["guide"] and body.get("guide") == "empty":
+        u["guide"].update({"people": [], "claims": [], "dates": []})
+    if u["guide"] and body.get("guide") in ("one", "two"):
+        u["guide"]["people"] = u["guide"]["people"][: 1 if body["guide"] == "one" else 2]
+    tick_ready_theme(u)
+    if state in ("refreshing", "guide_building"):
+        start_run(u, "discover", "manual")["_duration"] = 60
+    return u, new_session(u["id"])
+
+
 def seed(body):
+    if body.get("kind") == "individual":
+        return seed_me(body)
     name = squash(body.get("business_name") or "Salt & Ember Catering")
     site = body.get("website") or "https://saltandember.example"
     email = (body.get("email") or f"seed-{secrets.token_hex(4)}@example.com").strip()
@@ -785,7 +1166,7 @@ def seed(body):
 
 
 def tick_ready_theme(u):
-    u["theme"]["pending"] = theme_for(u["profile"])
+    u["theme"]["pending"] = theme_for(u["profile"], bool(u.get("photo")))
     complete_theme(u)
 
 
@@ -837,7 +1218,7 @@ def delete_user(uid):
 
 class ApiError(Exception):
     STATUS = {"bad_request": 400, "unauthorized": 401, "forbidden": 403, "not_found": 404,
-              "method_not_allowed": 405, "conflict": 409, "payload_too_large": 413,
+              "method_not_allowed": 405, "conflict": 409, "other_account": 409, "payload_too_large": 413,
               "unsupported_media_type": 415, "validation": 422, "rate_limited": 429,
               "server_error": 500, "ai_unavailable": 503}
 
@@ -905,6 +1286,9 @@ class Ctx:
         u = STATE["users"].get(uid) if uid else None
         if not u:
             raise ApiError("unauthorized", "Please sign in to continue.")
+        shown = self.headers.get("X-Account") or self.query.get("account")
+        if shown is not None and shown != str(u["id"]):
+            raise ApiError("other_account", "This browser is signed in to another account now. Reload the page to see it.")
         tick_user(u)
         return u
 
@@ -942,6 +1326,8 @@ def ai_json(u):
 
 
 def me_json(u):
+    if u.get("kind") == "individual":
+        return me_person(u)
     return {"user": user_json(u), "profile": u["profile"], "intel": u["intel"], "ai": ai_json(u),
             "settings": settings_json(u), "theme": theme_json(u),
             "run": run_json(active_run(u["id"])) if active_run(u["id"]) else None,
@@ -951,7 +1337,7 @@ def me_json(u):
 def opp_for(u, oid):
     o = STATE["opps"].get(int(oid))
     if not o or o["user_id"] != u["id"] or o["status"] in ("expired",):
-        raise ApiError("not_found", "That opportunity isn't available any more.")
+        raise ApiError("not_found", "We couldn't find that one." if u.get("kind") == "individual" else "That opportunity isn't available any more.")
     return o
 
 
@@ -973,6 +1359,10 @@ def r_meta(ctx):
 @route("POST", "/api/auth/signup")
 def r_signup(ctx):
     b = ctx.json()
+    if b.get("kind") == "individual":
+        return signup_person(ctx, b)
+    if b.get("kind", "business") != "business":
+        raise ApiError("validation", "Choose who this account is for.", "kind")
     name = squash(b.get("business_name") if isinstance(b.get("business_name"), str) else "")
     if not name:
         raise ApiError("validation", "Enter your business name.", "business_name")
@@ -1229,10 +1619,23 @@ def r_conn_audit(ctx):
     return json_resp({"events": u["audit"][:limit]})
 
 
+@route("POST", "/api/onboarding/research")
+def r_research(ctx):
+    u = ctx.user()
+    ctx.json()
+    if u["onboarding"] != "review":
+        raise ApiError("conflict", "We're still working on this." if u["onboarding"] == "researching" else "Your profile is already set up.")
+    run = active_run(u["id"]) or start_run(u, "research", "signup")
+    u["onboarding"] = "researching"
+    return json_resp({"run": run_json(run)}, 202)
+
+
 @route("PUT", "/api/profile")
 def r_profile(ctx):
     u = ctx.user()
     b = ctx.json()
+    if u.get("kind") == "individual":
+        return save_person(u, b)
     if not isinstance(b.get("profile"), dict):
         raise ApiError("validation", "Send a profile to save.", "profile")
     p = sanitize_profile(b["profile"])
@@ -1250,6 +1653,47 @@ def r_profile(ctx):
     elif u["onboarding"] == "ready" and changed and not run:
         run = start_run(u, "discover", "profile")
     return json_resp({"profile": p, "user": user_json(u), "run": run_json(run) if run else None})
+
+
+@route("POST", "/api/guide/refresh")
+def r_guide(ctx):
+    u = ctx.user()
+    ctx.json()
+    if u.get("kind") != "individual":
+        raise ApiError("not_found", "There's nothing here.")
+    if u["onboarding"] != "ready":
+        raise ApiError("conflict", "Check your profile first, then we'll build your guide.")
+    run = active_run(u["id"])
+    if run:
+        return json_resp({"run": run_json(run)}, 200)
+    if rate_check("guide:%d" % u["id"], 3, 86400):
+        raise ApiError("rate_limited", "You've refreshed your guide a few times today. Try again tomorrow.", retry_after=3600)
+    rate_hit("guide:%d" % u["id"])
+    return json_resp({"run": run_json(start_run(u, "guide", "manual"))}, 202)
+
+
+@route("GET", "/api/account/export")
+def r_export(ctx):
+    u = ctx.user()
+    if u.get("kind") != "individual":
+        raise ApiError("not_found", "There's nothing here.")
+    at = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)) if t else None
+    mine = lambda rows: [r for r in STATE[rows].values() if r["user_id"] == u["id"]]
+    theme, agreed = theme_json(u), u.get("consent", {})
+    latest = {r["kind"]: r["id"] for r in mine("runs")}  # only these keep their steps
+    stamped = lambda d, key: dict(d, **{key: at(d.get(key))}) if d else d
+    return json_resp({
+        "exported_at": at(now()),
+        "account": {"email": u["email"], "first_name": u["first_name"], "created_at": at(u["created_at"]), "seen_at": at(now())},
+        "consent": {"notice": 1, "signup_at": at(u["created_at"]), "facts_at": at(agreed.get("facts_at")), "facts_notice": agreed.get("facts_notice"), "facts_off_at": at(agreed.get("facts_off_at"))},
+        "profile": dict(u["profile"], research=stamped(u["profile"]["research"], "researched_at")), "guide": stamped(u["guide"], "updated_at"),
+        "finds": [dict(o["data"], status=o["status"], vote=o["vote"], first_seen_at=at(o["first_seen_at"])) for o in user_opps(u["id"])],
+        "notes": [{"text": n["text"], "created_at": at(n["created_at"])} for n in mine("notes")],
+        "page": {"label": theme["label"], "accent": theme["accent"], "photo": theme["source_url"], "credit": theme["credit"]},
+        "settings": {"frequency": u["frequency"], "email_digest": u["email_digest"], "last_run_at": at(u["last_run_at"]), "next_run_at": at(u["next_run_at"])},
+        "searches": [{"kind": r["kind"], "status": r["status"], "started_at": at(r["started_at"]), "error": r["error"], "steps": [x["message"] for x in r["log"]] if r["id"] == latest[r["kind"]] else []} for r in mine("runs")],
+        "emails": [{"kind": "welcome", "subject": f"Welcome to Prospect, {u['first_name']}", "sent_at": at(u["created_at"])}]},
+                     headers=[("Content-Disposition", 'attachment; filename="prospect-my-data.json"'), ("Cache-Control", "no-store")])
 
 
 @route("GET", "/api/opportunities")
@@ -1308,7 +1752,7 @@ def r_restore(ctx, oid):
     u = ctx.user()
     o = opp_for(u, oid)
     if o["status"] == "dismissed":
-        o["status"] = "active"
+        o["status"] = "saved" if ctx.json().get("saved") is True else "active"
     return json_resp({"item": item_json(o, latest_id_for(u))})
 
 
@@ -1323,6 +1767,10 @@ def r_runs(ctx):
         return json_resp({"run": run_json(run)}, 200)
     if u["onboarding"] != "ready":
         raise ApiError("conflict", "Finish your profile first.")
+    if u.get("kind") == "individual":
+        if used_up(u):
+            raise ApiError("rate_limited", "You've looked again a few times today. You can look again tomorrow.", retry_after=3600)
+        return json_resp({"run": run_json(start_run(u, "discover", "manual"))}, 202)
     key = "manual:%d" % u["id"]
     if rate_check(key, 6, 86400):
         raise ApiError("rate_limited", "You've refreshed a lot today. Your next scheduled refresh will pick up anything new.", retry_after=3600)
@@ -1360,7 +1808,7 @@ def r_add_note(ctx):
         STATE["notes"].pop(n["id"], None)
     run = None
     if b.get("refresh") is True and u["onboarding"] == "ready":
-        run = active_run(u["id"]) or start_run(u, "discover", "steer")
+        run = ask_for_search(u, "steer") if u.get("kind") == "individual" else active_run(u["id"]) or start_run(u, "discover", "steer")
     note = {k: STATE["notes"][nid][k] for k in ("id", "text", "created_at")}
     return json_resp({"note": note, "run": run_json(run) if run else None}, 201)
 
@@ -1455,6 +1903,9 @@ def r_delete_account(ctx):
     return empty_resp(204)
 
 
+BUSINESS_ONLY = re.compile(r"PUT /api/account$|POST /api/intel/refresh$|\w+ /api/(settings/ai|connectors)(/|$)")
+
+
 def handle_api(ctx):
     if ctx.method in ("POST", "PUT", "DELETE"):
         ctype = (ctx.headers.get("Content-Type") or "").split(";")[0].strip().lower()
@@ -1469,6 +1920,8 @@ def handle_api(ctx):
         if m:
             allowed = True
             if method == ctx.method:
+                if BUSINESS_ONLY.match(f"{method} {ctx.path}") and ctx.user().get("kind") == "individual":
+                    raise ApiError("not_found", "There's nothing here.")
                 return fn(ctx, *m.groups())
     if allowed:
         raise ApiError("method_not_allowed", "That method isn't allowed here.")
@@ -1482,10 +1935,10 @@ def handle_mock(ctx):
         b = ctx.json()
         if "microsoft_oauth" in b:
             STATE["ms_oauth"] = bool(b["microsoft_oauth"])
-        for kind in ("discover", "research", "theme"):
-            if b.get(kind) in ("ok", "fail", "empty"):
-                STATE["next_outcome"][kind] = b[kind]
-        return json_resp({"next": STATE["next_outcome"]})
+        u = STATE["users"].get(STATE["sessions"].get(ctx.session_token()))
+        nexts = u.setdefault("next_outcome", {}) if u else STATE["next_outcome"]
+        nexts.update({kind: b[kind] for kind in ("discover", "research", "theme", "guide") if b.get(kind) in ("ok", "fail", "empty")})
+        return json_resp({"next": nexts})
     if ctx.path == "/__mock/seed" and ctx.method == "POST":
         u, token = seed(ctx.json())
         ctx.set_cookie = session_cookie(token)

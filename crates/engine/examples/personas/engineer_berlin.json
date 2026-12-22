@@ -1,11 +1,12 @@
 {
   "about": "A senior software engineer in Berlin wanting remote roles and speaking slots (individual persona).",
   "profile": {
+    "kind": "individual",
     "headline": "Senior software engineer specialising in Rust and distributed systems",
-    "stage": "senior",
+    "stage": "job",
     "location": "Berlin, Germany",
-    "reach": "global",
-    "seeking": ["jobs", "visibility", "events"],
+    "reach": "international",
+    "seeking": ["work", "programmes", "community"],
     "interests": ["Rust", "distributed systems", "databases", "open source"],
     "skills": ["Rust", "Kubernetes", "PostgreSQL internals", "technical leadership"],
     "goals": "Move to a fully remote staff-level role and give two conference talks in 2027.",

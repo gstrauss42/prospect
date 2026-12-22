@@ -2,9 +2,10 @@
 //! money (a discovery run is about US$0.02–0.05; see docs/DEVELOPMENT.md), so run it on purpose.
 //!
 //! ```text
-//! set -a; . /home/gabriel/Documents/opportunity/.env; set +a
+//! set -a; . /home/gabriel/Documents/prospect/.env; set +a
 //! cargo run -p engine --example live -- discover crates/engine/examples/personas/chef_cape_town.json
-//! cargo run -p engine --example live -- research crates/engine/examples/personas/gabriel.json
+//! cargo run -p engine --example live -- person   crates/engine/examples/personas/founder_randburg.json
+//! cargo run -p engine --example live -- guide    crates/engine/examples/personas/retired_pietermaritzburg.json
 //! cargo run -p engine --example live -- theme    crates/engine/examples/personas/student_lagos.json
 //! ```
 //!
@@ -12,20 +13,22 @@
 //! `--json OUT.json` (writes everything, for QA), `--quiet` (no live progress).
 //!
 //! A persona file is JSON with any of: `profile` (model::Profile), `steering` (model::Steering),
-//! `known` ([model::KnownOpportunity]), `limits` (engine::Limits), `localization` (an IP address),
-//! and `research` (`first_name`, `last_name`, `email`, `hints`) for the research pipeline.
+//! `known` ([model::KnownOpportunity]), `limits` (engine::Limits), `localization` (an IP address,
+//! for a business), and `person` (`first_name`, `email`, and `about`: what they wrote at sign-up).
+//! `person` drafts a profile from `about`; the other pipelines use `profile`, with the name and
+//! address kept out as the server does.
 //! `DEEPSEEK_BASE_URL` is honoured, so a local caching proxy can sit in front of the API.
 
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
-use engine::{BusinessInput, Ctx, DiscoverInput, Limits, ResearchInput};
-use model::{ContextItem, Intel, KnownOpportunity, Profile, Progress, Steering};
+use engine::{BusinessInput, Ctx, DiscoverInput, Guard, GuideInput, Limits, PersonInput};
+use model::{Audience, ContextItem, Intel, KnownOpportunity, Profile, Progress, Steering};
 use serde_json::{Value, json};
 
 fn usage_exit(msg: &str) -> ! {
     eprintln!(
-        "{msg}\n\nusage: live <business|discover|research|theme> <persona.json> [--from business-run.json] [--today YYYY-MM-DD] [--queries N] [--candidates N] [--results N] [--verify N] [--json out.json] [--quiet]"
+        "{msg}\n\nusage: live <business|discover|person|guide|theme> <persona.json> [--from business-run.json] [--today YYYY-MM-DD] [--queries N] [--candidates N] [--results N] [--verify N] [--json out.json] [--quiet]"
     );
     std::process::exit(2);
 }
@@ -83,7 +86,9 @@ fn main() {
             earlier[key].clone()
         }
     };
+    let who = |key: &str| persona["person"][key].as_str().unwrap_or("").to_string();
     let profile: Profile = serde_json::from_value(pick("profile")).unwrap_or_default();
+    let (profile, guard) = engine::private_copy(&profile, &who("first_name"), &who("email"));
     let intel: Intel = serde_json::from_value(pick("intel")).unwrap_or_default();
     let context: Vec<ContextItem> =
         serde_json::from_value(persona["context"].clone()).unwrap_or_default();
@@ -126,7 +131,10 @@ fn main() {
         ai: &ai,
         progress: &progress,
         today: today.clone(),
-        localization: persona["localization"].as_str().map(str::to_string),
+        localization: persona["localization"]
+            .as_str()
+            .filter(|_| profile.kind.is_business())
+            .map(str::to_string),
         cancel: &cancel,
     };
 
@@ -139,6 +147,8 @@ fn main() {
                 limits,
                 intel,
                 context,
+                guard,
+                ..Default::default()
             };
             match engine::discover(&ctx, &input) {
                 Ok(out) => {
@@ -187,26 +197,24 @@ fn main() {
                 }
             }
         }
-        "research" => {
-            let r = &persona["research"];
-            let s = |k: &str| r[k].as_str().unwrap_or("").to_string();
-            let input = ResearchInput {
-                first_name: s("first_name"),
-                last_name: s("last_name"),
-                email: s("email"),
-                hints: s("hints"),
+        "person" => {
+            let about = who("about");
+            let input = PersonInput {
+                profile: Profile {
+                    kind: Audience::Individual,
+                    links: engine::links_in(&about, 5),
+                    goals: about,
+                    ..Default::default()
+                },
+                guard: Guard::for_draft(&who("first_name"), &who("email")),
             };
-            match engine::research(&ctx, &input) {
+            match engine::draft_person(&ctx, &input) {
                 Ok(p) => {
-                    if let Some(r) = &p.research {
-                        println!(
-                            "\n=== research: confidence {:.2} ===\n{}\nsources:",
-                            r.confidence, r.summary
-                        );
-                        for s in &r.sources {
-                            println!("  - {s}");
-                        }
-                    }
+                    let r = p.research.clone().unwrap_or_default();
+                    println!(
+                        "\n=== draft ===\nread: {:?}\nmissed: {:?}",
+                        r.sources, r.missed
+                    );
                     let mut shown = p.clone();
                     shown.research = None;
                     println!(
@@ -216,11 +224,45 @@ fn main() {
                     json!({ "profile": p })
                 }
                 Err(e) => {
-                    println!("\nresearch failed: {e}");
+                    println!("\ndraft failed: {e}");
                     json!({ "error": e.to_string() })
                 }
             }
         }
+        "guide" => match engine::build_guide(&ctx, &GuideInput { profile, guard }) {
+            Ok(g) => {
+                println!("\n=== who can help ===");
+                for x in &g.people {
+                    println!("\n[{}] {} ({}) · {}", x.when, x.name, x.short, x.kind);
+                    println!("    {}\n    start: {}", x.summary, x.start);
+                    println!("    only for {:?} · {}", x.only_for, x.source.url);
+                }
+                println!("\n=== worth claiming ===");
+                for x in &g.claims {
+                    println!("\n{} · {}\n    {}", x.title, x.value, x.who);
+                    println!("    {}\n    how: {}", x.summary, x.how);
+                    println!("    only for {:?} · {}", x.only_for, x.source.url);
+                }
+                println!("\n=== key dates ===");
+                for x in &g.dates {
+                    println!(
+                        "\n{} (last {}) {} · {} · {}",
+                        x.date.as_deref().unwrap_or("not announced"),
+                        x.last.as_deref().unwrap_or("-"),
+                        x.kind,
+                        x.title,
+                        x.place
+                    );
+                    println!("    {}", x.summary);
+                    println!("    only for {:?} · {}", x.only_for, x.source.url);
+                }
+                json!({ "guide": g })
+            }
+            Err(e) => {
+                println!("\nguide failed: {e}");
+                json!({ "error": e.to_string() })
+            }
+        },
         "business" => {
             let b = &persona["business"];
             let s = |k: &str| b[k].as_str().unwrap_or("").to_string();

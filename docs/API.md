@@ -5,26 +5,29 @@ seconds (integers). Dates are `YYYY-MM-DD` strings. Field names are snake_case. 
 `code` are the serde forms of `crates/model` types — the Rust source is the reference for their
 exact fields.
 
-## BUSINESS EDITION — authoritative; overrides anything below that conflicts
+## Accounts for businesses
 
-Prospect is **business intelligence for a business**. One account = one business. There are no
-individuals, no members, no roles: you sign in to the business account and everything is about the
-business. Onboarding is the business name + website; research builds the profile and the sourced
-intelligence dossier (`model::Intel`, the tabs); opportunities are found from that truth.
+An account is for one business or for one person. The kind is chosen at sign-up and never changes;
+there are no members and no roles. This part is about businesses. What differs for a person is in
+the next one, and everything after that holds for both.
 
-**Account** (replaces User; same JSON key `user` in responses for continuity):
+A business gives its name and website. Research builds its profile and the sourced intelligence
+dossier (`model::Intel`, the tabs), and opportunities are found from that.
+
+**Account** (the JSON key is `user`):
 ```json
 { "id": 1, "email": "ops@acme.example", "business_name": "Acme Cleaning", "website": "https://acme.example",
   "created_at": 1795682592, "onboarding": "researching" }
 ```
 `onboarding`: `researching` (research run active) → `review` (profile + intel drafted; confirm) →
 `ready`. If research fails: `review` with whatever exists plus the run's `error` (the form lets them
-fill in the profile by hand). There is no `choose` step any more.
+fill in the profile by hand).
 
 `POST /api/auth/signup` `{ "business_name", "website", "email", "password", "hints"? }` → 201
 `{ "user": Account }` + cookie, and a `research` run starts immediately (trigger `signup`).
 `business_name` 1–120 chars; `website` must be http(s) (add `https://` if the scheme is missing);
-`hints` optional (≤ 300 chars: country, what they do). No first/last name anywhere.
+`hints` optional (≤ 300 chars: country, what they do). Valid email ≤ 254; password 8–200 chars.
+`409 conflict` (field `email`) if taken. A missing `kind`, or `"kind": "business"`, means this one.
 
 🔒 `GET /api/me` → `{ "user": Account, "profile": Profile, "intel": Intel, "settings": Settings,
 "theme": Theme, "ai": AiSettings, "run": Run|null, "last_run": Run|null }`. `profile` is the business
@@ -33,11 +36,13 @@ does, `seeking` = focus areas…). `intel` is `model::Intel` — the web client 
 section (Overview, Products & services, Customers (segments), Competitors, Market, Regulation, News)
 and never shows placeholders for empty ones.
 
-🔒 `PUT /api/profile` as before (confirming in `review` → `ready` + a discover run).
+🔒 `POST /api/onboarding/research` `{ "hints": "…" }` (optional, ≤ 300 chars) → 202 `{ "run": Run }`:
+researches again. Only in `review` (else `409`); 4 per day, the first one included.
+🔒 `PUT /api/account` `{ "business_name", "website" }` → 200 `{ "user": Account }`.
 🔒 `POST /api/intel/refresh` `{}` → 202 `{ "run": Run }` (kind `research`; re-researches the business
 and replaces the intel; fills profile fields only where empty). 3 per day.
 
-Prospect categories are the business focus areas in `/api/meta.opportunity_types` (sales, partners,
+Categories are the business focus areas in `/api/meta.opportunity_types` (sales, partners,
 funding, regulation, market, visibility, talent, operations, other). Items may have `source` set to a
 connector ("slack", "microsoft", "confluence") — internal opportunities, linked to the item in that tool.
 
@@ -76,6 +81,80 @@ redirects to `/?connected={provider}` or `/?connector_error={message}`.
 Credentials are sealed with the vault, never returned. Discovery fetches recent items from every `ok`
 connection (`connectors::FetchQuery::default()`) and passes them to the engine as `context`.
 
+## Accounts for people
+
+A person gives a first name and says what they are working on or what would help. A `research` run
+drafts their profile from those words and from the links in them. **Nobody is looked up by name.** When
+nobody could work out a draft, that run fails: the profile then holds only what they wrote.
+
+**Account**
+```json
+{ "id": 41, "kind": "individual", "email": "kagiso@mail.example", "first_name": "Kagiso",
+  "created_at": 1798000000, "onboarding": "researching" }
+```
+Only a person's account has `kind`. `onboarding` moves as it does for a business.
+
+| Endpoint | For a person |
+|---|---|
+| `POST /api/auth/signup` | Its own body, below |
+| `GET /api/me` | `guide` and `left_out` in place of `intel` and `ai` |
+| `POST /api/onboarding/research` | Drafts again from the stored words. Never overwrites what was typed. 4 per day |
+| `PUT /api/profile` | Also takes `first_name`, and `facts` and `registered` in the profile |
+| `POST /api/guide/refresh` | Rebuilds the guide. `404` for a business |
+| `GET /api/account/export` | Everything stored about them. `404` for a business |
+| `PUT /api/account`, `POST /api/intel/refresh`, `/api/settings/ai…`, `/api/connectors…` | `404` |
+
+`POST /api/auth/signup`
+`{ "kind": "individual", "first_name", "about", "email", "password" }` → 201 `{ "user": Account }` +
+cookie. `first_name`: 1–40 characters, no digits, dots, slashes, colons or other signs a link needs,
+because the welcome email goes to an address nobody has confirmed. `about`: 1–1000 characters.
+
+🔒 `GET /api/me` → `{ "user", "profile", "guide", "left_out", "settings", "theme", "run", "last_run" }`.
+
+* `profile` also has `"kind": "individual"`, `registered` (`true` or `false`; missing until they
+  answer), `facts` (missing while the switch is off) and `research.missed` (sites they linked to that we
+  couldn't read). `goals` holds their own words.
+* `guide` is `model::Guide`: `people`, `claims`, `dates`, each item with its `source`. It is `null`
+  until the first one is built, and an object from then on, even with empty lists. A missing guide while
+  a `discover` or `guide` run is active is being built; without one it failed.
+* `left_out`: how many things were left out because they are only open to certain groups and the
+  person hasn't said whether they belong to one. 0 once `facts` is set.
+
+🔒 `PUT /api/profile` `{ "first_name"?, "profile": Profile }`. `facts` works like this:
+
+| `facts` | Meaning |
+|---|---|
+| missing | No change |
+| `null` | The switch is off. The ticks are deleted, and so is what they brought in: guide items at once, finds unless they are saved |
+| `[]` | On, nothing ticked |
+| `["youth"]` | On. The ids are in `/api/meta.individual.facts` |
+
+`422` on `location` when it is empty, a link, an email address or only a number, on `website` when it
+isn't a web address, on `goals` past 1000 characters, and on `headline` when there is too little to
+search with (a name or a project doesn't count). `409` while a draft is being written. A search starts when something it uses has
+changed, or a tick was added. A new first name, project name, website or link doesn't start one, because
+no search uses them. The answer also has `search_later`: `true` when a search should have started but
+today's are used up, so the change counts from the next one. A key that is missing keeps what is stored,
+so send only what the person changed on this form: an older tab would overwrite newer text, and bring
+back ticks they have deleted since.
+
+🔒 `POST /api/guide/refresh` `{}` → 202 `{ "run": Run }` (kind `guide`; 3 per day), or 200 with the run
+already under way. `409` before the profile is confirmed; `503` without an API key.
+
+🔒 `GET /api/account/export` → 200, a JSON file (`Content-Disposition: attachment`): account, consent,
+profile with ticks, guide, every find whatever its status, notes, page, settings, searches and emails.
+`sent_at` is `null` for an email that couldn't be sent. Never the password hash, sessions or reset
+tokens. 10 per hour. A link can't send `X-Account`, so it takes `?account=<id>` instead.
+
+An **Item** for a person has a focus area id from `/api/meta.individual` as its `category`, an empty
+`site_icon` (loading it would tell that site who has the page open), and `"official": true` when its
+address belongs to a public body. Who a page is limited to (`only_for`) is never sent, only exported.
+
+`/api/meta.individual` has the lists their form uses: `headings`, `focus_areas`, `stages`, `no_stage`
+(the focus areas a draft begins with when it finds no stage), `reach`, `facts` and `places`, by which
+both the form and the searches tell what is in South Africa. The web client's dev mock reads the same
+lists from `web/dev/individual.json`, which a test in `crates/model` keeps up to date.
+
 ## Conventions
 
 * **Auth**: a session cookie `opp_session` (HttpOnly). Endpoints marked 🔒 answer `401` without
@@ -83,6 +162,9 @@ connection (`connectors::FetchQuery::default()`) and passes them to the engine a
 * **CSRF**: every `POST`/`PUT`/`DELETE` under `/api` must send `Content-Type: application/json`
   (send `{}` when there is nothing to say). If an `Origin` header is present it must match the
   host. Otherwise `403 forbidden`.
+* **Account**: the web client sends the id of the account it shows as `X-Account`. When the session
+  belongs to another one by now (someone signed in to it in another tab), the answer is
+  `409 other_account` and nothing is changed. Without it nothing is compared.
 * **Body limit**: 64 KiB → `413 payload_too_large`.
 * **Errors** always look like:
 
@@ -99,22 +181,15 @@ connection (`connectors::FetchQuery::default()`) and passes them to the engine a
 
 ## Objects
 
-**User**
-```json
-{ "id": 1, "first_name": "Gabriel", "last_name": "Strauss", "email": "gabriel@example.com",
-  "created_at": 1795682592, "onboarding": "choose" }
-```
-`onboarding`: `choose` (pick manual or auto) → `researching` (auto-onboarding running) →
-`review` (draft ready to confirm) → `ready` (dashboard).
-
 **Profile** — `model::Profile`:
 ```json
-{ "headline": "Chef and caterer starting a food business", "stage": "founder",
-  "organization": "", "location": "Cape Town, South Africa", "reach": "global",
-  "seeking": ["funding", "competitions", "clients"], "interests": ["cooking", "street food"],
-  "skills": ["menu design"], "goals": "Open a small restaurant within a year", "avoid": "",
-  "links": [], "languages": [],
-  "research": { "confidence": 0.8, "summary": "We found you at…", "sources": ["https://…"], "researched_at": 1795682592 } }
+{ "headline": "Office cleaning for mid-sized firms", "stage": "growth",
+  "organization": "Acme Cleaning", "website": "https://acme.example", "industry": "Commercial cleaning",
+  "location": "Cape Town, South Africa", "reach": "national",
+  "seeking": ["sales", "partners"], "interests": ["facilities management"],
+  "skills": ["office cleaning"], "goals": "Win two more long contracts", "avoid": "",
+  "links": [], "languages": ["English"],
+  "research": { "confidence": 0.8, "summary": "…", "sources": ["https://…"], "researched_at": 1795682592 } }
 ```
 `research` is `null` for a profile filled in by hand.
 
@@ -140,11 +215,11 @@ connection (`connectors::FetchQuery::default()`) and passes them to the engine a
   "error": null,
   "summary": null }
 ```
-`kind`: `discover` | `research` | `theme`. `status`: `queued` | `running` | `done` | `failed`.
+`kind`: `discover` | `research` | `theme` | `guide`. `status`: `queued` | `running` | `done` | `failed`.
 `log` is the last ≤16 progress steps, oldest first. `summary` (when done, discover only):
 `{ "new": 5, "refreshed": 9, "expired": 2, "total": 18 }`. `error` is a human message when failed.
 
-**Item** — an opportunity on the page: every `model::Prospect` field plus bookkeeping:
+**Item** — an opportunity on the page: every `model::Opportunity` field plus bookkeeping:
 ```json
 { "id": 42, "url": "https://…", "title": "…", "organization": "…", "category": "funding",
   "summary": "…", "why": "…", "action": "…", "location": "Cape Town", "deadline": "2027-01-15",
@@ -158,22 +233,23 @@ connection (`connectors::FetchQuery::default()`) and passes them to the engine a
 
 `GET /api/meta` → 200
 ```json
-{ "opportunity_types": [{ "id": "jobs", "label": "Jobs & roles", "hint": "…" }],
-  "stages": [{ "id": "student", "label": "Student" }],
-  "reach": [{ "id": "local", "label": "Near me" }],
+{ "opportunity_types": [{ "id": "sales", "label": "Sales & customers", "hint": "…" }],
+  "stages": [{ "id": "startup", "label": "Startup" }],
+  "reach": [{ "id": "local", "label": "Local" }],
+  "individual": { "headings": […], "focus_areas": […], "stages": […], "reach": […], "facts": […] },
   "frequencies": [{ "id": "weekly", "label": "Every week" }],
-  "ai_ready": true, "email_live": false, "version": "0.1.0" }
+  "ai_ready": true, "email_live": false, "email_digests": false, "version": "0.1.0" }
 ```
+`email_digests`: whether emails about new finds are sent at all (`EMAIL_DIGESTS`). While it is false,
+an account's `email_digest` is kept but nothing goes out.
 
 `GET /healthz` → 200 `{ "ok": true, "version": "0.1.0" }` (503 if the database is unusable).
 
 ## Auth
 
-`POST /api/auth/signup` `{ "first_name", "last_name", "email", "password" }`
-→ 201 `{ "user": User }` + cookie. Names 1–80 chars after trimming; valid email ≤ 254; password
-8–200 chars. `409 conflict` (field `email`) if taken. Sends the welcome email.
+`POST /api/auth/signup` is described above, once for each kind. It sends the welcome email.
 
-`POST /api/auth/login` `{ "email", "password" }` → 200 `{ "user": User }` + cookie;
+`POST /api/auth/login` `{ "email", "password" }` → 200 `{ "user": Account }` + cookie;
 `401 unauthorized` "Email or password is incorrect."; `429` when rate-limited.
 
 `POST /api/auth/logout` → 204, cookie cleared (works without a session too).
@@ -181,34 +257,20 @@ connection (`connectors::FetchQuery::default()`) and passes them to the engine a
 `POST /api/auth/forgot` `{ "email" }` → 202 `{}` always (no enumeration). Emails a link
 `PUBLIC_URL/reset?token=…` valid for 1 hour if the account exists.
 
-`POST /api/auth/reset` `{ "token", "password" }` → 200 `{ "user": User }` + cookie (all other
+`POST /api/auth/reset` `{ "token", "password" }` → 200 `{ "user": Account }` + cookie (all other
 sessions revoked); `400 bad_request` "This link has expired or was already used."
 
-## Me
-
-🔒 `GET /api/me` → 200
-```json
-{ "user": User, "profile": Profile, "settings": Settings, "theme": Theme,
-  "run": Run | null, "last_run": Run | null }
-```
-`run` is the active (queued/running) run; `last_run` the most recent finished one.
-
-## Onboarding and profile
-
-🔒 `POST /api/onboarding/research` `{ "hints": "Cape Town · chef at … · https://…" }`
-(hints optional, ≤ 500 chars) → 202 `{ "run": Run }`, `onboarding` → `researching`.
-Allowed while `onboarding` is `choose` or `review` (else `409`). When the run finishes:
-success → `onboarding = review` and the drafted profile is in `GET /api/me`; failure →
-`onboarding = choose`, the run's `error` says why.
+## Profile
 
 🔒 `PUT /api/profile` `{ "profile": Profile }` → 200
-`{ "profile": Profile, "user": User, "run": Run | null }`.
-The profile is sanitized (`Profile::sanitized`) and stored. `research` from the client is kept
-only if it matches what the server stored (the client can't forge research). If `onboarding` was
-`choose`/`review` it becomes `ready` and a discovery run starts (trigger `signup`). If already
-`ready` and the profile changed, a discovery run starts (trigger `profile`) and the theme is
-rebuilt within it when the subject changed. `422` if the profile is empty (no headline, interests,
-skills, goals or seeking).
+`{ "profile": Profile, "user": Account, "run": Run | null }`.
+The profile is sanitized (`Profile::sanitized`) and stored. The client can't change `research` or
+`kind`. In `review` it becomes `ready` and a discovery run starts (trigger `signup`). If it was `ready`
+and the profile changed, a discovery run starts (trigger `profile`), and the theme is rebuilt within it
+when the subject changed. `409` while it is being researched; `422` if there is too little in it to
+search with.
+
+In `GET /api/me`, `run` is the active (queued or running) run and `last_run` the most recent finished one.
 
 ## Opportunities
 
@@ -223,7 +285,8 @@ Order: new first, then score, then most recently seen. Optional `?view=saved` li
 🔒 `POST /api/opportunities/{id}/vote` `{ "vote": 1 }` (1, 0 or -1) → 200 `{ "item": Item }`
 🔒 `POST /api/opportunities/{id}/dismiss` `{}` → 200 `{ "ok": true }` — hidden for good; feeds
 steering as "disliked".
-🔒 `POST /api/opportunities/{id}/restore` `{}` → 200 `{ "item": Item }` — undo a dismiss.
+🔒 `POST /api/opportunities/{id}/restore` `{ "saved"?: bool }` → 200 `{ "item": Item }` — undo a dismiss.
+With `"saved": true` it comes back saved.
 Another user's id → `404`.
 
 ## Runs
@@ -260,7 +323,6 @@ ai_unavailable` without an API key. Only `discover` is accepted here.
 
 ## Account
 
-🔒 `PUT /api/account` `{ "first_name", "last_name" }` → 200 `{ "user": User }`.
 🔒 `POST /api/account/password` `{ "current_password", "new_password" }` → 204 (other sessions
 revoked); `401` if `current_password` is wrong.
 🔒 `DELETE /api/account` `{ "password" }` → 204, everything deleted, cookie cleared.

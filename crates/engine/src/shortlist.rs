@@ -11,7 +11,9 @@ use model::KnownOpportunity;
 use model::links::{host, normalize_url};
 use model::text::{squash, truncate};
 
+use crate::evaluate::DATE_WORDS;
 use crate::plan::Query;
+use crate::safety::{is_named_in, sentences};
 
 /// One search result and the query that found it.
 #[derive(Clone, Debug)]
@@ -36,6 +38,8 @@ pub(crate) struct Candidate {
     pub authority: i32,
     /// How many searches returned this page.
     pub hits: u32,
+    /// One of the first two pages a search found on the site of whoever it was looking for.
+    pub named: bool,
     /// The query that found it (the best-ranked hit's).
     pub query: usize,
     /// That query's category.
@@ -43,6 +47,15 @@ pub(crate) struct Candidate {
     /// Its index in the known list when the person already has it.
     pub known: Option<usize>,
     pub score: f64,
+}
+
+/// What a result says about its page. Some come with only an extract.
+pub(crate) fn summary(r: &SearchResult) -> &str {
+    if r.summary.trim().is_empty() {
+        &r.snippet
+    } else {
+        &r.summary
+    }
 }
 
 /// What the shortlist produced.
@@ -55,7 +68,21 @@ pub(crate) struct Shortlist {
 
 /// The candidates, best first, at most `max`. `known` is the person's active and saved items in
 /// the order the review prompt numbers them; `dismissed` holds keys that must never come back.
+#[cfg(test)]
 pub(crate) fn shortlist(
+    hits: Vec<Hit>,
+    queries: &[Query],
+    known: &[KnownOpportunity],
+    dismissed: &HashSet<String>,
+    today: &str,
+    max: usize,
+) -> Shortlist {
+    shortlist_by(score, hits, queries, known, dismissed, today, max)
+}
+
+/// The candidates, best first by `score`, at most `max`.
+pub(crate) fn shortlist_by(
+    score: fn(&Candidate, Option<i64>) -> f64,
     hits: Vec<Hit>,
     queries: &[Query],
     known: &[KnownOpportunity],
@@ -71,6 +98,7 @@ pub(crate) fn shortlist(
         .collect();
     let mut cands: Vec<Candidate> = Vec::new();
     let mut by_key: HashMap<String, usize> = HashMap::new();
+    let mut named: HashMap<usize, usize> = HashMap::new();
     for hit in hits {
         let r = hit.result;
         let url = clean_url(&r.url);
@@ -91,18 +119,29 @@ pub(crate) fn shortlist(
         } else {
             0.0
         };
+        let theirs = queries
+            .get(hit.query)
+            .is_some_and(|q| is_named_in(&q.q, &h));
+        let mut first_two = || {
+            let n = named.entry(hit.query).or_insert(0);
+            *n += usize::from(theirs);
+            theirs && *n <= 2
+        };
         if let Some(&i) = by_key.get(&key) {
             let c = &mut cands[i];
             c.hits += 1;
+            c.named = c.named || first_two();
             c.authority = c.authority.max(r.authority);
+            let mut other = r.summary.clone();
             if rerank > c.rerank {
                 c.rerank = rerank;
                 c.query = hit.query;
                 c.category = category;
-                if r.summary.len() > c.summary.len() {
-                    c.summary = r.summary.clone();
+                if other.len() > c.summary.len() {
+                    std::mem::swap(&mut c.summary, &mut other);
                 }
             }
+            add_dates(&mut c.summary, &other);
             continue;
         }
         let site_name = r
@@ -111,11 +150,7 @@ pub(crate) fn shortlist(
             .map(squash)
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| h.clone());
-        let summary = if r.summary.trim().is_empty() {
-            r.snippet.clone()
-        } else {
-            r.summary.clone()
-        };
+        let summary = summary(&r).to_string();
         by_key.insert(key.clone(), cands.len());
         cands.push(Candidate {
             known: known_index.get(key.as_str()).copied(),
@@ -130,6 +165,7 @@ pub(crate) fn shortlist(
             rerank,
             authority: r.authority,
             hits: 1,
+            named: first_two(),
             query: hit.query,
             category,
             score: 0.0,
@@ -142,6 +178,68 @@ pub(crate) fn shortlist(
     Shortlist {
         candidates: select(cands, queries.len(), max),
         unique,
+    }
+}
+
+/// Each line once. Extracts often repeat themselves.
+fn unique(lines: impl Iterator<Item = String>) -> Vec<String> {
+    let mut seen = HashSet::new();
+    lines.filter(|l| seen.insert(l.clone())).collect()
+}
+
+/// The short lines of a page that give a date to apply by, those with a year first.
+pub(crate) fn date_lines(text: &str) -> Vec<String> {
+    let has_date = |line: &String| {
+        let l = line.to_lowercase();
+        l.contains(|c: char| c.is_ascii_digit()) && DATE_WORDS.iter().any(|w| l.contains(w))
+    };
+    let lines = text.lines().map(squash);
+    let mut lines = unique(lines.filter(|l| l.chars().count() <= 200 && has_date(l)));
+    lines.sort_by_key(|l| !l.contains(" 20"));
+    lines
+}
+
+/// An extract of a page, with the lines that give a date to apply by in front when `cut` has lost
+/// them: they are often near the end of the page.
+pub(crate) fn with_dates(cut: &str, dates: &[String]) -> String {
+    let lost = dates.iter().filter(|l| !cut.contains(*l)).cloned();
+    let lost = unique(lost).into_iter().take(3);
+    let lost: String = lost.map(|l| format!("{l} … ")).collect();
+    lost + cut
+}
+
+/// The sentences of a page that say who may apply, those with a number first: "Eligible companies
+/// have annual revenue of US$300 000".
+pub(crate) fn rule_lines(text: &str) -> Vec<String> {
+    const RULES: &[&str] = &[
+        "eligib",
+        "who can apply",
+        "who may apply",
+        "who should apply",
+        "must have",
+        "must be",
+        "revenue",
+        "turnover",
+        "at least",
+        "minimum",
+    ];
+    let is_rule = |s: &String| {
+        let l = s.to_lowercase();
+        RULES.iter().any(|w| l.contains(w))
+    };
+    let lines = text.lines().filter(|l| !l.trim_start().starts_with('#'));
+    let mut rules = unique(lines.flat_map(sentences).map(squash).filter(is_rule));
+    rules.sort_by_key(|l| !l.contains(|c: char| c.is_ascii_digit()));
+    rules
+}
+
+/// Two extracts of one page can differ, and the closing date may be in the other one only.
+fn add_dates(summary: &mut String, other: &str) {
+    let mine = squash(summary);
+    let new = date_lines(other).into_iter().filter(|l| !mine.contains(l));
+    for line in new.take(3) {
+        summary.push('\n');
+        summary.push_str(&line);
     }
 }
 
@@ -191,7 +289,7 @@ fn sorted(mut cands: Vec<Candidate>) -> Vec<Candidate> {
 
 /// Relevance first, then authority, freshness, agreement between searches; generic advice
 /// pages sink.
-fn score(c: &Candidate, today_days: Option<i64>) -> f64 {
+pub(crate) fn score(c: &Candidate, today_days: Option<i64>) -> f64 {
     let mut s = c.rerank;
     s += f64::from(c.authority.clamp(0, 4)) * 0.15;
     s += recency(c.date.as_deref(), today_days);
@@ -202,7 +300,7 @@ fn score(c: &Candidate, today_days: Option<i64>) -> f64 {
     s
 }
 
-fn recency(date: Option<&str>, today_days: Option<i64>) -> f64 {
+pub(crate) fn recency(date: Option<&str>, today_days: Option<i64>) -> f64 {
     let (Some(d), Some(t)) = (date.and_then(model::date::parse_ymd), today_days) else {
         return 0.0;
     };
@@ -390,6 +488,97 @@ mod tests {
             category: cat.into(),
             about: cat.into(),
         }
+    }
+
+    #[test]
+    fn a_closing_date_in_another_extract_of_the_page_is_kept() {
+        let copy = |rerank: f64, summary: &str| Hit {
+            query: 0,
+            result: SearchResult {
+                summary: summary.into(),
+                ..r(
+                    "https://hub.example/call.pdf",
+                    "Call for proposals",
+                    rerank,
+                    3,
+                    None,
+                )
+            },
+        };
+        let long = "Pre-seed grants for registered companies. Date of issue: 22 October 2026.\nSend your form to the office with everything on the checklist.";
+        let dated = "Pre-seed grants.\nClosing Date for Submission: 20 November 2026, 17:00\nSend the form.";
+        for hits in [
+            vec![copy(2.0, long), copy(1.0, dated), copy(0.5, dated)],
+            vec![copy(1.0, dated), copy(2.0, long)],
+        ] {
+            let out = shortlist(
+                hits,
+                &[q("backing")],
+                &[],
+                &HashSet::new(),
+                "2026-12-22",
+                10,
+            );
+            let c = &out.candidates[0];
+            assert!(c.summary.starts_with(long), "{}", c.summary);
+            assert_eq!(c.summary.matches("20 November 2026").count(), 1);
+        }
+    }
+
+    #[test]
+    fn a_line_said_twice_takes_one_place() {
+        let (opens, closes) = (
+            "Applications open: 5 January 2027",
+            "Closing date: 28 February 2027",
+        );
+        let rule = "You must have a prototype.";
+        let text = format!("{opens}\n{rule}\n{opens}\n{closes}\n{rule}");
+        let lines = date_lines(&text);
+        assert_eq!(lines, [opens, closes]);
+        assert_eq!(rule_lines(&text), [rule]);
+        // Also when three searches found the page and two of its extracts have it.
+        let all = [vec![opens.to_string()], vec![opens.to_string()], lines].concat();
+        assert_eq!(
+            with_dates("The fund.", &all),
+            format!("{opens} … {closes} … The fund.")
+        );
+    }
+
+    #[test]
+    fn only_the_first_two_pages_of_a_named_site_count_as_its_own() {
+        let page = |query: usize, n: usize| Hit {
+            query,
+            result: r(
+                &format!("https://nsfas.example/{n}"),
+                &format!("Page {n}"),
+                1.0,
+                3,
+                None,
+            ),
+        };
+        let query = |text: &str| Query {
+            q: text.into(),
+            ..q("study")
+        };
+        // The first page is found by a general search too, and twice by the one that names them.
+        let hits = vec![
+            page(0, 1),
+            page(1, 1),
+            page(1, 1),
+            page(1, 2),
+            page(1, 3),
+            page(1, 4),
+        ];
+        let queries = [query("first year bursary"), query("NSFAS bursary 2027")];
+        let out = shortlist(hits, &queries, &[], &HashSet::new(), "2026-12-22", 10);
+        let mut own: Vec<&str> = out
+            .candidates
+            .iter()
+            .filter(|c| c.named)
+            .map(|c| c.title.as_str())
+            .collect();
+        own.sort();
+        assert_eq!(own, ["Page 1", "Page 2"]);
     }
 
     #[test]

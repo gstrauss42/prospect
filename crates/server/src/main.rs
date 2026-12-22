@@ -22,6 +22,7 @@ mod runs;
 mod scheduler;
 mod sys;
 mod users;
+mod words;
 
 use std::path::Path;
 use std::sync::OnceLock;

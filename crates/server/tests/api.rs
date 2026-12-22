@@ -150,6 +150,11 @@ fn business_onboarding_to_opportunities() {
             .json()["item"]["status"],
         "active"
     );
+    // One they had saved comes back saved, in one request.
+    c.post(&format!("/api/opportunities/{id}/dismiss"), &json!({}));
+    let saved = json!({ "saved": true });
+    let r = c.post(&format!("/api/opportunities/{id}/restore"), &saved);
+    assert_eq!(r.json()["item"]["status"], "saved");
 
     // Another business can't touch it.
     let mut other = env.client_from("81.2.69.160");
@@ -693,7 +698,7 @@ fn steering_settings_theme_ai_and_connectors() {
 
 #[test]
 fn scheduler_refreshes_a_due_business() {
-    let env = Env::start(&[]);
+    let env = Env::start(&[("EMAIL_DIGESTS", "on")]);
     let mut c = env.client();
     let me = ready_account(&mut c, "Acme", "due@acme.example");
     assert_eq!(me["last_run"]["trigger"], "signup");
@@ -1069,4 +1074,45 @@ fn the_admin_page_does_not_exist_without_an_admin_password() {
         .status,
         404
     );
+}
+
+/// Two tabs of one browser: someone signs in to another account in the second, and the first still
+/// shows the one before. Nothing it saves or deletes may hit the account it doesn't show.
+#[test]
+fn a_tab_that_shows_another_account_changes_nothing() {
+    let env = Env::start(&[]);
+    let mut c = env.client();
+    let shown = signup(&mut c, "Acme", "ops@acme.example")["user"]["id"].to_string();
+    c.cookie = None;
+    let own = signup(&mut c, "Harbour", "ops@harbour.example")["user"]["id"].to_string();
+    settle(&mut c);
+    let json = ("Content-Type", "application/json");
+    let password = json!({ "password": "correct horse battery" }).to_string();
+    let profile = json!({ "profile": { "headline": "Not theirs" } }).to_string();
+    for (method, path, body) in [
+        ("DELETE", "/api/account", &password),
+        ("PUT", "/api/profile", &profile),
+    ] {
+        let headers = [json, ("X-Account", shown.as_str())];
+        let r = c.request(method, path, &headers, Some(body.as_bytes()));
+        assert_eq!(
+            (r.status, &r.json()["error"]["code"]),
+            (409, &json!("other_account"))
+        );
+    }
+    let r = c.request("GET", "/api/me", &[("X-Account", shown.as_str())], None);
+    assert_eq!(r.status, 409, "it would show the other one's page as well");
+    // A link says it in its address.
+    assert_eq!(c.get(&format!("/api/me?account={shown}")).status, 409);
+    assert_eq!(c.get(&format!("/api/me?account={own}")).status, 200);
+    let r = c.request("GET", "/api/me", &[("X-Account", own.as_str())], None);
+    assert_ne!(r.json()["profile"]["headline"], "Not theirs");
+    let headers = [json, ("X-Account", own.as_str())];
+    let r = c.request(
+        "DELETE",
+        "/api/account",
+        &headers,
+        Some(password.as_bytes()),
+    );
+    assert_eq!(r.status, 204);
 }

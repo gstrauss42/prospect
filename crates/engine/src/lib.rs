@@ -1,11 +1,13 @@
 //! The opportunity intelligence. Turns a profile into great, real, current opportunities using
 //! DeepSeek's Search API, Fetch API and `deepseek-flash` chat completions.
 //!
-//! Three pipelines, all blocking (the server runs them on worker threads):
+//! Five pipelines, all blocking (the server runs them on worker threads):
 //!
 //! * [`discover`]: profile + steering + what the person already has → ranked opportunities and
 //!   the known ones that are no longer relevant.
-//! * [`research`]: name + email + optional hints → a drafted [`Profile`] (auto-onboarding).
+//! * [`research_business`]: a name and a website → a drafted [`Profile`] and a sourced dossier.
+//! * [`draft_person`]: what someone wrote and linked to → a drafted [`Profile`]. No search.
+//! * [`build_guide`]: a person's confirmed profile → who can help, what to claim, key dates.
 //! * [`theme_hint`]: profile → label, accent colour and photo searches for the page theme.
 //!
 //! See docs/ARCHITECTURE.md for the pipeline design. Owner: the engine builder.
@@ -18,20 +20,27 @@
 //! (bad key, no credit) stop the run with [`Error::Ai`].
 //!
 //! Modules: `plan`, `shortlist`, `evaluate`, `verify` (the discovery steps, orchestrated by
-//! `discover`), `research`, `theme`, plus `prompt` (how a profile is written for the model) and
-//! `util` (progress, parallelism, lenient JSON readers).
+//! `discover`), `business`, `draft`, `guide`, `theme`, plus `voice` and `person` (what differs for
+//! a person), `safety` (who is kept out, and scams), `prompt` (how a profile is written for the
+//! model), `web` (reading sites, merging searches) and `util` (progress, parallelism, lenient JSON
+//! readers).
 
 mod business;
 mod context;
 mod discover;
+mod draft;
 mod evaluate;
+mod guide;
+mod person;
 mod plan;
 mod prompt;
-mod research;
+mod safety;
 mod shortlist;
 mod theme;
 mod util;
 mod verify;
+mod voice;
+mod web;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -109,6 +118,11 @@ pub struct DiscoverInput {
     /// Recent items from the team's connected tools (read-only, never stored). Internal
     /// opportunities are extracted from them; web finds the team is already on are flagged.
     pub context: Vec<model::ContextItem>,
+    /// Keeps a person out of their own searches ([`private_copy`]). The default does nothing.
+    pub guard: Guard,
+    /// Key and title of the finds a person was shown because of a group they ticked. The titles
+    /// would say which group, so no prompt contains them. Empty for a business.
+    pub hidden: Vec<(String, String)>,
 }
 
 /// What business research starts from: the business name, its website and optional hints.
@@ -144,6 +158,16 @@ pub struct DiscoverStats {
     pub internal: usize,
     /// Wall time of the whole run.
     pub elapsed_ms: u64,
+    /// For a person: results and picks dropped because they looked like a scam.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub trapped: usize,
+    /// For a person who hasn't said which groups apply: picks left out for being limited to some.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub left_out: usize,
+}
+
+fn is_zero(n: &usize) -> bool {
+    *n == 0
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -154,16 +178,6 @@ pub struct DiscoverOutput {
     /// Keys of known active (not saved) opportunities that no longer fit the person.
     pub stale: Vec<String>,
     pub stats: DiscoverStats,
-}
-
-/// What auto-onboarding starts from.
-#[derive(Clone, Debug, Default)]
-pub struct ResearchInput {
-    pub first_name: String,
-    pub last_name: String,
-    pub email: String,
-    /// Anything the person added to help find them: city, company, a link, what they do.
-    pub hints: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -204,19 +218,53 @@ pub fn discover(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Erro
     discover::run(ctx, input)
 }
 
-/// Research a person from public web results and draft their profile. The returned profile has
-/// `research` set (confidence, a short summary for the person, sources) and is sanitized.
-///
-/// With nothing reliable to go on, the draft comes from the hints alone, with low confidence and
-/// a summary that says so. Fails only when the AI or every search is unavailable.
-pub fn research(ctx: &Ctx, input: &ResearchInput) -> Result<Profile, Error> {
-    research::run(ctx, input)
-}
-
 /// The page theme for a profile. Never fails: falls back to a sensible theme without the model.
 /// Reports no progress (it usually runs alongside a discovery run that does).
 pub fn theme_hint(ctx: &Ctx, profile: &Profile) -> ThemeHint {
     theme::hint(ctx, profile)
+}
+
+pub use draft::PersonInput;
+pub use guide::GuideInput;
+pub use safety::{Guard, private_copy};
+
+/// Draft an individual's profile from their own words and links. Never searches for their name.
+/// Fails when the model doesn't answer: a draft made of guesses would look like one we worked out.
+pub fn draft_person(ctx: &Ctx, input: &PersonInput) -> Result<Profile, Error> {
+    draft::run(ctx, input)
+}
+
+/// Build an individual's guide from their confirmed profile. Every item is sourced; a section with
+/// nothing reliable stays empty, and finding nothing at all is an empty guide. Fails when every
+/// search fails, when the first `guide` request fails, for an account problem, or when stopped.
+pub fn build_guide(ctx: &Ctx, input: &GuideInput) -> Result<model::Guide, Error> {
+    guide::run(ctx, input)
+}
+
+/// http(s) links and plain domains in what someone wrote, at most `max`: the pages we may open.
+pub fn links_in(text: &str, max: usize) -> Vec<String> {
+    draft::links_in(text, max)
+}
+
+/// True for the address of a government or public body: a person's card says so.
+pub fn is_official(url: &str) -> bool {
+    model::links::host(url).is_some_and(|h| safety::is_official(&h))
+}
+
+/// What an individual's page is about, as text: the server keeps a fingerprint of it with the theme.
+pub fn page_subject(profile: &Profile) -> String {
+    person::page_block(profile).to_lowercase()
+}
+
+/// True when an individual's page is about where they live, not what they're building. Such a page
+/// shows a photo of that place or none: a built-in photo of somewhere else would be wrong.
+pub fn is_place_page(profile: &Profile) -> bool {
+    (voice::voice(profile.kind).place_page)(profile).is_some()
+}
+
+/// What a guide depends on, as text: the server keeps a fingerprint of it beside the guide.
+pub fn guide_subject(profile: &Profile) -> String {
+    guide::subject(profile)
 }
 
 pub use theme::fallback_theme;

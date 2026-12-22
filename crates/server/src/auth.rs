@@ -103,7 +103,17 @@ pub fn create_session(c: &Connection, user_id: i64) -> Result<String, crate::htt
         "INSERT INTO sessions(token_hash, user_id, created_at, expires_at, last_seen_at) VALUES(?1, ?2, ?3, ?4, ?3)",
         (token_hash(&token), user_id, now, now + SESSION_TTL),
     )?;
+    seen(c, user_id, now)?;
     Ok(token)
+}
+
+/// Remember that someone was here: the scheduler stops searching for a person who stays away.
+fn seen(c: &Connection, user_id: i64, now: i64) -> rusqlite::Result<()> {
+    c.execute(
+        "UPDATE users SET seen_at = ?2 WHERE id = ?1",
+        (user_id, now),
+    )?;
+    Ok(())
 }
 
 /// The user behind a session token, if it is valid. Slides the expiry when the session wasn't
@@ -129,6 +139,7 @@ pub fn session_user(c: &Connection, token: &str) -> rusqlite::Result<Option<(i64
             "UPDATE sessions SET last_seen_at = ?2, expires_at = ?3 WHERE token_hash = ?1",
             (&hash, now, now + SESSION_TTL),
         )?;
+        seen(c, user_id, now)?;
     }
     Ok(Some((user_id, refresh)))
 }
@@ -279,6 +290,35 @@ pub fn clean_business_name(raw: &str) -> Result<String, String> {
         0 => Err("Enter your business's name.".into()),
         n if n > 120 => Err("The business name can be at most 120 characters.".into()),
         _ => Ok(name),
+    }
+}
+
+/// A person's first name, trimmed and squashed. Strict, because the welcome email carries it to an
+/// address nobody has confirmed: in free text anyone could send a stranger a link in our name. It
+/// looks for what isn't allowed, not for letters, since names in some scripts use signs that don't
+/// count as letters.
+pub fn clean_first_name(raw: &str) -> Result<String, &'static str> {
+    let not_in_names = |c: char| c.is_numeric() || c.is_control() || "./:@<>\\\"#".contains(c);
+    let raw = raw.trim();
+    let name = model::text::squash(raw);
+    if name.is_empty() {
+        Err("Enter your first name.")
+    } else if raw.contains(not_in_names) || name.chars().count() > 40 {
+        Err("Just your first name: up to 40 characters, no numbers, dots or web addresses.")
+    } else {
+        Ok(name)
+    }
+}
+
+/// The most a person can write about themselves, at sign-up and in their profile.
+const ABOUT_MAX: usize = 1000;
+
+/// What to say when someone's own words are too long to keep.
+pub fn about_problem(words: &str) -> Option<String> {
+    match words.trim().chars().count().saturating_sub(ABOUT_MAX) {
+        0 => None,
+        1 => Some("That's 1 character over. Keep the main points.".into()),
+        n => Some(format!("That's {n} characters over. Keep the main points.")),
     }
 }
 

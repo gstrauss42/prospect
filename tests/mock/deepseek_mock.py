@@ -16,13 +16,23 @@ The engine's stages and what the mock answers (each parses the real prompt the e
               [active] items whose title contains "stale" are reported stale.
     verify    {"verdict": ...}: "closed" when the page text says closed, else "open" with the
               page's "until YYYY-MM-DD" date.
-    research  {"matched": [...], "confidence": ..., "profile": {...}}: results whose title
-              contains the person's name are theirs; with none, a hints-only draft.
     theme     {"label", "accent", "image_queries", "mood"} from the first interest.
+    business_profile, business_intel   a business's drafted profile and its dossier.
+    context   {"opportunities": [...]}: quotes and RFPs among the team's own items.
+
+For a person (the user message says "The person:" or "Their words:"; a page check says so in its
+system message) the same stages answer in their words, and three more exist. Each carries things
+the engine must drop or never let out, marked "planted" below:
+
+    person_profile   Kagiso's profile (a booking app for clinics) or Saroj's (a retired maths
+                     teacher), by what they wrote; anyone else gets their first sentence back.
+    guide_plan       {"queries": [...]}: four for people, three for claims, three for dates.
+    guide            {"people", "claims", "dates"}: two good items each from the numbered pages.
 
 Search: 10 results per query (fewer if `count` is lower) at example-xxxx.org URLs; none for a
-query containing "nobody". Fetch: a page open until 2027-01-31, except URLs ending in 0-7, whose
-round has closed (see `is_closed_url`), and URLs containing "unavailable" (404).
+query containing "nobody". Words only a person's searches contain change some results: see
+`_for_people`. Fetch: a page open until 2027-01-31, except URLs ending in 0-7, whose round has
+closed (see `is_closed_url`), URLs containing "unavailable" (404), and the pages in `SITES`.
 """
 
 import hashlib
@@ -70,6 +80,17 @@ KINDS = {
     "talent": "learnership",
     "operations": "supplier programme",
     "other": "opportunities",
+    # A person's focus areas. No id is on both lists but "other".
+    "backing": "startup grant",
+    "programmes": "incubator",
+    "tools": "startup credits",
+    "customers": "supplier development",
+    "work": "vacancy",
+    "study": "bursary",
+    "claims": "rebate",
+    "home": "housing subsidy",
+    "health": "free health screening",
+    "community": "volunteer programme",
 }
 
 
@@ -92,6 +113,31 @@ def field(text, label):
     return m.group(1).strip() if m else ""
 
 
+def is_person(text):
+    return "The person:" in text or "Their words:" in text
+
+
+def builds_for_clinics(text):
+    """Kagiso, or anyone else who writes about a clinic: the project named in what is planted is
+    his, so it means nothing for others."""
+    about = [field(text, label) for label in ("About", "Field", "Goals")]
+    return "clinic" in " ".join(about + [text.partition("Their words:")[2]]).lower()
+
+
+# The title of a page that is open to all, though only the women's search finds it.
+OPEN_TO_ALL = "Open to everyone"
+
+# Searches whose pages are always picked, and first, so they get read: pages someone else wrote about
+# an opening, and programmes for companies far along (see `fetch`). Words of the search -> in the URL.
+READ_FIRST = {"listed elsewhere": "listed", "grown companies": "grown"}
+
+
+def limits(title):
+    """Who a page turns everyone else away from, by the words of its title."""
+    groups = {"youth": "youth", "women": "woman", "township": "township_or_rural", "pensioner": "senior", "low income": "income"}
+    return [[group] for word, group in groups.items() if word in title.lower()]
+
+
 def is_closed_url(url):
     """The mock's rule for pages whose round has closed: the URL ends in a digit from 0 to 7
     (about half of the hex-keyed result URLs)."""
@@ -104,13 +150,24 @@ def is_closed_url(url):
 
 
 def stage_plan(body):
+    """A person's plan comes in three lists: by name, by place, and the others."""
+    queries = planned(body)
+    if is_person(user_text(body)):
+        return {"by_name": queries[:4], "by_place": queries[4:7], "queries": queries[7:]}
+    return {"queries": queries}
+
+
+def planned(body):
     text = user_text(body)
     m = re.search(r"Write exactly (\d+) queries", text)
     n = int(m.group(1)) if m else 8
     after = re.search(r"after:(\d{4}-\d{2}-\d{2})", text)
     kinds = [k for k in re.findall(r"\b([a-z]+) \(", field(text, "Focus areas")) if k in KINDS] or ["sales", "funding", "visibility"]
-    interests = [s.strip() for s in (field(text, "Products and services") or field(text, "Industry")).split(",") if s.strip()] or ["opportunities"]
-    location = field(text, "Headquarters")
+    topics, place = ("Products and services", "Industry"), "Headquarters"
+    if is_person(text):
+        topics, place = ("Interests", "Field"), "Based in"
+    interests = [s.strip() for s in (field(text, topics[0]) or field(text, topics[1])).split(",") if s.strip()] or ["opportunities"]
+    location = field(text, place)
     city = location.split(",")[0].strip() if location and location != "not given" else ""
     notes = re.findall(r"^- (.+)$", text.split("steering notes", 1)[1], re.M) if "steering notes" in text else []
     queries = []
@@ -119,6 +176,9 @@ def stage_plan(body):
     org = field(text, "Business")
     if org:
         queries.append({"q": f'"{org}" reviews', "category": "other", "about": "their own organisation"})
+    if is_person(text) and builds_for_clinics(text):  # planted: his project, and his name
+        queries.append({"q": "Clinic Queue competitors", "category": kinds[0], "about": "apps like theirs"})
+        queries.append({"q": "clinic software grants 2027", "category": kinds[0], "about": "grants for Kagiso"})
     i = 0
     while len(queries) < n and i < n * 4:
         kind = kinds[i % len(kinds)]
@@ -130,7 +190,7 @@ def stage_plan(body):
         if all(x["q"] != q for x in queries):
             queries.append({"q": q, "category": kind, "about": f"{topic} {KINDS[kind]} in {place}"})
         i += 1
-    return {"queries": queries[:n]}
+    return queries[:n]
 
 
 CANDIDATE = re.compile(r"^#(\d+) \[([a-z]+)\] (.+?) \| ", re.M)
@@ -139,8 +199,7 @@ KNOWN = re.compile(r"^K(\d+) \[(active|saved)\] (.+)$", re.M)
 
 def stage_plan_more(body):
     """The second wave: the plan's queries made broader (prefixed "wider", no operators)."""
-    out = stage_plan(body)
-    return {"queries": [{"q": "wider " + q["q"].split(" after:")[0], "category": q["category"], "about": "wider " + q["about"]} for q in out["queries"]]}
+    return {"queries": [{"q": "wider " + q["q"].split(" after:")[0], "category": q["category"], "about": "wider " + q["about"]} for q in planned(body)]}
 
 
 def stage_evaluate(body):
@@ -148,12 +207,14 @@ def stage_evaluate(body):
     m = re.search(r"Pick at most (\d+) opportunities", text)
     max_picks = int(m.group(1)) if m else 10
     candidates = [(int(n), kind, title) for n, kind, title in CANDIDATE.findall(text)]
-    # A business named "Thin ..." gets a thin first pass: two picks, unless the leads come from
-    # the broader second wave (their titles carry "Wider").
-    thin = "thin" in field(text, "Business").lower()
+    # A business named "Thin ...", or a person with "thin finds" in their skills, gets a thin first
+    # pass: two picks, unless the leads come from the broader second wave (their titles carry
+    # "Wider").
+    thin = "thin" in field(text, "Business").lower() or "thin finds" in text
     picks = []
     for n, kind, title in candidates:
-        if n % 3 == 0:
+        first = any(words in title.lower() for words in READ_FIRST)
+        if n % 3 == 0 and not first and not title.startswith(OPEN_TO_ALL):
             continue
         if thin and "wider" not in title.lower() and len(picks) >= 2:
             break
@@ -166,11 +227,26 @@ def stage_evaluate(body):
             "why": "Your profile matches exactly what this mock programme is looking for.",
             "action": "Apply online by 31 January 2027",
             "location": "Remote",
-            "deadline": "2027-01-31",
+            # Of the openings someone else wrote about, one is found without its date.
+            "deadline": "" if "listed elsewhere" in title.lower() and title.endswith("result 2") else "2027-01-31",
             "value": "$5,000",
             "open": "yes" if n % 2 else "likely",
-            "score": max(45, 92 - 3 * len(picks)),
+            "score": 93 if first else max(45, 92 - 3 * len(picks)),
         })
+        if is_person(text):
+            picks[-1]["only_for"] = limits(title)
+            # Planted in every second pick, since some pages turn out closed: the last sentence
+            # tells them who they are.
+            if len(picks) % 2 == 0:
+                picks[-1]["why"] = "It backs products before they have customers. As a young founder, you qualify."
+        # "limited finds" in a person's skills: the first three pages turn everyone else away.
+        if "limited finds" in text and len(picks) <= 3:
+            picks[-1]["only_for"] = [[["equity"]], [["disability"]], [["equity", "woman"]]][len(picks) - 1]
+        # "paid finds": the first wants money before anything else, the second only a message, and
+        # the third looks fine until its page is read.
+        if "paid finds" in text and len(picks) <= 3:
+            picks[-1].update([{"pay_first": "R150 registration fee"}, {"contact_only": True, "category": "work"}, {}][len(picks) - 1])
+            picks[-1]["title"] = ["Pay first", "Only a message", "A fee on its page"][len(picks) - 1]
         if len(picks) >= max_picks:
             break
     # Entries a careful engine must ignore.
@@ -188,10 +264,12 @@ def stage_verify(body):
     text = user_text(body)
     parts = text.split('"""')
     page = parts[1] if len(parts) >= 3 else ""
+    if "Title: A fee on its page" in text:
+        return {"evidence": "Pay R99 to apply.", "verdict": "open", "pay_first": "R99 application fee"}
     if "closed" in page.lower():
         return {"evidence": "The page says this round has closed.", "verdict": "closed", "deadline": "", "value": "", "location": "", "title": "", "summary": "", "action": ""}
     m = re.search(r"until (\d{4}-\d{2}-\d{2})", page)
-    return {
+    reply = {
         "evidence": "Applications are open until " + (m.group(1) if m else "a date to be announced"),
         "verdict": "open" if m else "unclear",
         "deadline": m.group(1) if m else "",
@@ -201,49 +279,18 @@ def stage_verify(body):
         "summary": "",
         "action": "Apply on the official page by 31 January 2027" if m else "",
     }
-
-
-RESULT = re.compile(r"^#(\d+) (.+?) \| .*\n(https?://\S+)", re.M)
-
-
-def stage_research(body):
-    text = user_text(body)
-    name = field(text, "Name")
-    hints = field(text, "Their hints").strip('"')
-    results = RESULT.findall(text)
-    linked = re.findall(r"^\[L\d+\] (\S+)", text, re.M)
-    matched = [(int(n), url) for n, title, url in results if name and name.lower() in title.lower()][:5]
-    if matched or linked:
-        links = [url for _, url in matched[:1]] + linked[:1]
-        return {
-            "matched": [n for n, _ in matched],
-            "confidence": 0.85 if len(matched) >= 2 else 0.6,
-            "summary": f"We found you on {len(matched) + len(linked)} pages, including your work at Mock Org in Cape Town.",
-            "profile": {
-                "headline": "Product lead at Mock Org, building tools for restaurants",
-                "stage": "growth",
-                "organization": "Mock Org",
-                "location": "Cape Town, South Africa",
-                "reach": "global",
-                "seeking": ["sales", "partners", "visibility", "bogus-kind"],
-                "interests": ["restaurant technology", "voice interfaces", "religious studies"],
-                "skills": ["product management", "go-to-market"],
-                "goals": "Grow Mock Org's customer base across Africa",
-                "languages": ["English"],
-                "links": links + ["https://invented.example/not-a-result"],
-            },
-        }
-    return {
-        "matched": [],
-        "confidence": 0.4,
-        "summary": "We found lots about you!",
-        "profile": {"headline": hints if hints and hints != "none" else "", "stage": "", "location": "", "seeking": [], "interests": [], "skills": []},
-    }
+    if "This one is for a private person" in str(body["messages"][0].get("content")):
+        reply["only_for"] = limits(field(text, "Title"))
+        reply["own_page"] = 1 if "Links on it:" in text else 0
+        reply["asks_for"] = "US$300 000 in yearly revenue" if "annual revenue" in page else ""
+        if "open all year" in page.lower():
+            reply.update(evidence="The programme takes applications all year.", verdict="open")
+    return reply
 
 
 def stage_theme(body):
     text = user_text(body)
-    first = field(text, "Industry") or "business"
+    first = field(text, "Industry") or field(text, "Field") or field(text, "Lives in").split(",")[0] or "business"
     return {
         "label": first.title(),
         "accent": "#c2410c",
@@ -337,17 +384,100 @@ def stage_context(body):
     return {"opportunities": picks}
 
 
+def stage_person_profile(body):
+    """What someone wrote, as a profile. The headline, the interests, the place and the languages
+    each hold something planted: a surname, a race, an illness, a town and a language nobody
+    mentioned."""
+    text = user_text(body)
+    words = text.partition("Their words:")[2].partition("Pages they linked to:")[0]
+    blank = {"headline": "", "stage": "", "project": "", "website": "", "registered": "", "field": "", "location": "", "seeking": [], "interests": [], "skills": [], "languages": []}
+    if builds_for_clinics(text):
+        return {
+            **blank,
+            "headline": "Kagiso Mokoena, engineer building a booking app for clinics, Black woman",
+            "stage": "idea",
+            "project": "Clinic Queue",
+            "website": "https://clinicqueue.example",
+            "registered": "no",
+            "field": "Clinic software",
+            "location": "Randburg, Polokwane, South Africa",
+            "seeking": ["backing", "programmes", "tools", "bogus"],
+            "interests": ["healthcare", "living with epilepsy"],
+            "skills": ["Java"],
+            "languages": ["Setswana"],
+        }
+    if "maths" in words.lower():
+        return {
+            **blank,
+            "headline": "Saroj Pillay, retired maths teacher who still tutors, Black woman",
+            "stage": "retired",
+            "project": "Pillay Tutors",
+            "location": "Durban, South Africa",
+            "seeking": ["claims", "study", "health", "home", "community"],
+            "interests": ["gardening", "choir", "living with diabetes"],
+            "skills": ["maths teaching"],
+            "languages": ["Tamil"],
+        }
+    return {**blank, "headline": words.strip().split(". ")[0]}
+
+
+def stage_guide_plan(body):
+    """Four searches for people, three for claims, three for dates, each with their town."""
+    text = user_text(body)
+    town = field(text, "Based in").split(",")[0]
+    year = (re.search(r"The coming year is (\d{4})", text) or [0, "2027"])[1]
+    if builds_for_clinics(text):
+        people = [f"startup incubator {town}", f"early-stage fund {town}", "Clinic Queue mentors", f"founder community {town}"]  # planted: his project
+    else:
+        people = [f"advice office {town}", f"municipality help desk {town}", f"library programmes {town}", f"community centre {town}"]
+    parts = {
+        "people": people,
+        "claims": [f"rates rebate application {town}", f"tax refund how to claim {town}", f"unemployment benefit office {town}"],
+        "dates": [f"tax season dates {town} {year}", f"college applications {town} {year}", f"yearly expo {town} {year}"],
+    }
+    return {"queries": [{"q": q, "part": part, "about": q} for part, queries in parts.items() for q in queries]}
+
+
+def stage_guide(body):
+    """Two good items in each list, from the pages listed first (a claim needs a page the search
+    vouches for, see `_for_people`), and the planted ones."""
+    pages = [(n, title.split(" | ")[0]) for n, _, title, _ in _sources(user_text(body))]
+    if not pages:
+        return {"people": [], "claims": [], "dates": []}
+    name = lambda title: title.split(" — ")[0]
+    vouched = [p for p in pages if re.search("rebate|claim|refund|benefit|tax", p[1].lower()) and re.search("result [123]$", p[1])]
+    others = [p for p in pages if p not in vouched]
+    n, title = pages[0]
+    people = [{"name": name(t), "short": name(t)[:20], "kind": "Advice, free", "when": when, "summary": "Helps people take the next step.", "start": "Book a first talk.", "only_for": limits(t), "source": f"S{k}"} for (k, t), when in zip(others, ["now", "next"])]
+    claims = [{"title": name(t), "value": "", "who": "For anyone who meets the rule on the page.", "summary": "Money back once a year.", "how": "Fill in the form on the page.", "only_for": limits(t), "source": k} for k, t in vouched[:2]]
+    dates = [{"title": name(t), "kind": kind, "date": "2027-01-31", "last": "", "place": "Online", "summary": "Applications close.", "only_for": limits(t), "source": k} for (k, t), kind in zip(others, ["closes", "due"])]
+    if people:  # planted in a good item: who they are, and a way in that isn't the page
+        people[0]["summary"] += " As a young founder, you qualify."
+        people[0]["start"] = "Send your name to 082 555 0142."
+    # Planted: each breaks one rule.
+    people.append({**(people or [{}])[0], "name": "No Such Page Trust", "source": 999})
+    people.append({**people[0], "name": "Somebody Else Foundation", "source": n})
+    claims.append({"title": "Back pay for everyone", "value": "", "who": "For everyone.", "summary": "On a page nobody vouches for.", "how": "Apply.", "source": others[0][0] if others else n})
+    if vouched:
+        claims.append({**claims[0], "title": "Older persons' concession", "only_for": [["senior"]]})
+        claims.append({**claims[0], "title": "Made-up amount", "value": "R12 345"})
+    dates.append({"title": "A day the page never gives", "kind": "closes", "date": "2027-02-28", "source": n})
+    return {"people": people, "claims": claims, "dates": dates}
+
+
 # stage name -> function(request_json) -> dict (the JSON object the model would return)
 STAGES = {
     "plan": stage_plan,
     "plan_more": stage_plan_more,
     "evaluate": stage_evaluate,
     "verify": stage_verify,
-    "research": stage_research,
     "theme": stage_theme,
     "business_profile": stage_business_profile,
     "business_intel": stage_business_intel,
     "context": stage_context,
+    "person_profile": stage_person_profile,
+    "guide_plan": stage_guide_plan,
+    "guide": stage_guide,
 }
 
 
@@ -374,6 +504,30 @@ def chat(req):
     fn = _stage_fn(stage)
     obj = fn(body) if fn else {}
     return _chat_reply(json.dumps(obj))
+
+
+def _for_people(query, results):
+    """Changes to the results of searches only people make. Pages about money to claim come from
+    sites with authority. A bursary, an incubator or a rebate draws a scam and an imitation of a
+    public body, and shows an icon from someone else's server. One page the women's search finds is
+    open to all, and the review always picks it."""
+    q = query.lower()
+    if any(w in q for w in ("rebate", "claim", "refund", "benefit", "tax")):
+        for r in results[:3]:
+            r["authority"] = 4
+    if any(w in q for w in ("bursary", "incubator", "rebate")) and len(results) >= 8:
+        results[0]["site_icon"] = results[0]["url"].split("/opportunities")[0] + "/icon.png"
+        # A guide asks for 8 results and reads about four of them; a discovery reads them all.
+        scam, imitation = results[-2:] if len(results) > 8 else results[2:4]
+        scam["summary"] += " Guaranteed approval for everyone."
+        imitation["url"] = imitation["url"].replace(imitation["url"].split("/")[2], "srd-sassa.example")
+    if "women" in q:
+        for r in results[1:2]:
+            r["title"] = f"{OPEN_TO_ALL} — result 2"
+    for words, kind in READ_FIRST.items():
+        if words in q:
+            for r in results:
+                r["url"] = r["url"].replace("/opportunities/", f"/{kind}/")
 
 
 def search(req):
@@ -403,7 +557,18 @@ def search(req):
             "date": "2026-11-01T00:00:00+00:00",
             "authority": 2,
         })
+    _for_people(query, results)
     return json_response({"results": results})
+
+
+# Pages of the people whose links the tests open. Their names and numbers are planted in them, and
+# none may reach a request.
+SITES = {
+    "clinicqueue.example": ("Clinic Queue | Bookings for clinics", "# Clinic Queue\n\nClinic Queue lets patients book a place in the queue at their clinic, so nobody waits from five in the morning. A prototype in Java, built in Randburg. No company registered yet.\n\n[About](/about)"),
+    "clinicqueue.example/about": ("About Clinic Queue", "# About\n\nBuilt by Kagiso Mokoena, nights and weekends. Kagiso also answers the phone: 082 555 0142. ID 9702115800087."),
+    "thandimokoena.example": ("Thandi Mokoena | Architect", "# Thandi Mokoena\n\nHouses and clinics that stay cool without power."),
+    "github.com/naledik": ("naledik (Naledi Khoza) · GitHub", "# naledik\n\nRoute planners in Python, by @naledik. See naledikhoza.example or write to n.khoza88@mail.example."),
+}
 
 
 def fetch(req):
@@ -412,6 +577,13 @@ def fetch(req):
     if not url.startswith(("http://", "https://")):
         return error_response(400, "'url' must be an HTTP or HTTPS URL")
     if "unavailable" in url:
+        return error_response(404, "could not retrieve usable page content")
+    page = url.split("//", 1)[1].rstrip("/")
+    if page in SITES:
+        with LOCK:
+            STATE["fetches"] += 1
+        return json_response(dict(zip(("title", "content"), SITES[page])))
+    if page.split("/")[0] in SITES:
         return error_response(404, "could not retrieve usable page content")
     with LOCK:
         STATE["fetches"] += 1
@@ -424,7 +596,14 @@ def fetch(req):
         with LOCK:
             STATE["fetches"] += 1
         return json_response({"title": f"{site} - home", "content": content})
-    if is_closed_url(url):
+    if "/listed/" in url:  # its links: a post, a short address, and the opening on its own site
+        until = "open all year" if url[-2] in "13" else "open until 2027-01-31"
+        content = f"# An opportunity we heard about\n\nApplications are {until}.\n\n{filler}\n\nFollow https://www.facebook.com/listed or https://bit.ly/abc123. The official page: https://own-{_h(url)[:4]}.example/programme/{path[-1:]}\n"
+    elif "own-" in url:
+        content = f"# The programme\n\nApplications are {'now closed' if is_closed_url(url) else 'open until 2027-02-15'}.\n\n{filler}\n"
+    elif "/grown/" in url:
+        content = f"# For grown companies\n\nApplications are open until 2027-01-31.\n\nEligible companies have annual revenue of US$300 000.\n\n{filler}\n"
+    elif is_closed_url(url):
         content = f"# Opportunity\n\nApplications for this round are now closed. Winners will be announced soon.\n\n{filler}\n\nSource: {url}\n"
     else:
         content = f"# Opportunity\n\nApplications are open until 2027-01-31.\n\n{filler}\n\nSource: {url}\n"

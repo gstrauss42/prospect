@@ -63,7 +63,7 @@ a { color: inherit; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-.skip { position: absolute; left: 12px; top: -60px; z-index: 200; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+.skip { position: absolute; left: 12px; top: -6em; z-index: 200; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 600; }
 .skip:focus { top: 12px; }
 .noscript { padding: 48px; text-align: center; }
 .i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -126,6 +126,11 @@ a { color: inherit; }
   background: var(--ink); color: var(--paper); font-size: .75rem; font-weight: 500; line-height: 1; white-space: nowrap;
   padding: 7px 9px; border-radius: 7px; pointer-events: none; z-index: 5;
 }
+/* The tip stays when someone points at it; ::before is the way there. */
+@media (hover: hover) {
+  [data-tip]:hover::after { pointer-events: auto; cursor: default; }
+  [data-tip]:hover::before { content: ""; position: absolute; inset: auto 0 100%; height: 6px; }
+}
 
 /* ---------- forms ---------- */
 .form { display: grid; gap: 20px; }
@@ -141,7 +146,7 @@ legend.label { margin-bottom: 9px; }
   color: var(--ink); font-size: 1rem; transition: border-color .15s, box-shadow .15s;
 }
 .textarea { padding: 12px 15px; line-height: 1.5; resize: vertical; min-height: 88px; display: block; }
-.input::placeholder, .textarea::placeholder, .tags-input::placeholder { color: #9a9488; }
+.input::placeholder, .textarea::placeholder, .tags-input::placeholder { color: var(--muted); }
 .input:hover, .textarea:hover, .tags:hover { border-color: #c4bdae; }
 .input:focus, .textarea:focus, .tags:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 16%, transparent); }
 [aria-invalid="true"], .tags.is-invalid { border-color: var(--danger) !important; }
@@ -151,6 +156,7 @@ legend.label { margin-bottom: 9px; }
   display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r); font-size: .9063rem; line-height: 1.45;
 }
 .form-error { background: var(--danger-soft); color: var(--danger); }
+.form-error .link { color: inherit; white-space: nowrap; }
 .notice { background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent-tint); }
 .form-error .i, .notice .i { width: 18px; height: 18px; margin-top: 1px; }
 .pw { position: relative; }
@@ -250,11 +256,10 @@ legend.label { margin-bottom: 9px; }
 .stage-foot { padding: 0 var(--gutter) 34px; text-align: center; font-size: .875rem; color: rgb(255 255 255 / .72); }
 .feed { margin-top: 30px; width: fit-content; max-width: min(100%, 560px); display: grid; gap: 9px; min-height: calc(4 * 1.5em + 27px); align-content: end; }
 .feed { text-align: left; }
-.feed li { display: flex; align-items: flex-start; gap: 11px; font-size: .9688rem; line-height: 1.5; color: rgb(255 255 255 / .62); transition: opacity .4s; }
+.feed li { display: flex; align-items: flex-start; gap: 11px; font-size: .9688rem; line-height: 1.5; color: rgb(255 255 255 / .78); }
+.feed li span { min-width: 0; overflow-wrap: anywhere; }
 .feed li .i { width: 16px; height: 16px; margin-top: 3px; stroke-width: 2.2; color: var(--gold); }
 .feed li.is-current { color: #fff; font-weight: 500; }
-.feed li:nth-last-child(3) { opacity: .7; }
-.feed li:nth-last-child(4) { opacity: .45; }
 .feed li.is-entering { animation: feed-in .5s var(--ease-out); }
 @keyframes feed-in { from { opacity: 0; transform: translateY(10px); } }
 .feed-dot { width: 8px; height: 8px; margin: 7px 4px 0; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 0 rgb(242 182 90 / .6); animation: ping 1.6s ease-out infinite; flex: none; }
@@ -315,11 +320,11 @@ legend.label { margin-bottom: 9px; }
 .pf-section-head { display: flex; align-items: baseline; gap: 12px; }
 .pf-num { font: 500 .875rem/1 var(--font-mono); color: var(--accent-ink); padding: 5px 7px; border-radius: 6px; background: var(--accent-soft); transform: translateY(-3px); }
 .pick-hint { min-height: 1.45em; }
-.pf details summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-2); list-style: none; }
-.pf details summary::-webkit-details-marker { display: none; }
-.pf details summary .i { transition: transform .2s; }
-.pf details[open] summary .i { transform: rotate(180deg); }
-.pf details > div { display: grid; gap: 22px; margin-top: 22px; }
+:is(.pf, .is-me .pf-form) details summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-2); list-style: none; }
+:is(.pf, .is-me .pf-form) details summary::-webkit-details-marker { display: none; }
+:is(.pf, .is-me .pf-form) details summary .i { transition: transform .2s; }
+:is(.pf, .is-me .pf-form) details[open] summary .i { transform: rotate(180deg); }
+:is(.pf, .is-me .pf-form) details > div { display: grid; gap: 22px; margin-top: 22px; }
 .pf-foot {
   position: sticky; bottom: 0; z-index: 5; margin-top: 8px; padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 18px; background: linear-gradient(transparent, var(--paper) 22%);
@@ -349,8 +354,8 @@ legend.label { margin-bottom: 9px; }
 }
 .hero.is-stage .media-scrim { background: radial-gradient(120% 90% at 50% 45%, rgb(10 9 8 / .4), rgb(10 9 8 / .8)); }
 .hero .appbar { position: relative; z-index: 2; }
-.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: .875rem; font-weight: 650; letter-spacing: .02em; color: #fff; background: rgb(255 255 255 / .16); border: 1px solid rgb(255 255 255 / .3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background-color .15s; }
-.avatar:hover { background: rgb(255 255 255 / .26); }
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: .875rem; font-weight: 650; letter-spacing: .02em; color: #fff; background: rgb(10 9 8 / .45); border: 1px solid rgb(255 255 255 / .3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background-color .15s; }
+.avatar:hover { background: rgb(10 9 8 / .65); }
 .avatar:focus-visible, .hero :focus-visible, .stage :focus-visible { outline-color: #fff; }
 .hero-inner { margin-top: auto; padding-bottom: 76px; animation: rise .8s var(--ease-out) both; }
 .hero .eyebrow { color: rgb(255 255 255 / .82); }
@@ -364,9 +369,10 @@ legend.label { margin-bottom: 9px; }
 .hero-stage { display: none; }
 .hero.is-stage .hero-stage { display: flex; }
 .hero.is-stage .hero-inner { display: none; }
-.hero-stage { flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 var(--gutter) 56px; }
+.hero-stage { flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 var(--gutter); }
+.hero-stage::before { content: ""; flex: 1 1 0; }
 .hero-stage .eyebrow { color: rgb(255 255 255 / .8); }
-.hero-stage .stage-foot { position: absolute; left: 0; right: 0; bottom: 22px; padding-bottom: 0; }
+.hero-stage .stage-foot { flex: 1 1 56px; display: grid; align-content: end; padding: 0 0 22px; }
 .dash.is-loading .sheet, .dash.is-loading .foot { display: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
@@ -572,10 +578,17 @@ dialog::backdrop { background: rgb(18 16 13 / .42); -webkit-backdrop-filter: blu
   .wordmark { font-size: 1.125rem; }
   .wordmark .logo { width: 24px; height: 24px; }
   .hero { min-height: 470px; }
-  .hero-inner { padding-bottom: 64px; }
+  .hero-inner { padding-bottom: 0; }
   .hero .display { font-size: clamp(2.3rem, 1.4rem + 4.6vw, 2.9rem); }
   .hero-summary { font-size: 1rem; }
-  .credit { left: var(--gutter); right: auto; bottom: 38px; text-align: left; max-width: none; }
+  .credit { left: var(--gutter); right: auto; text-align: left; max-width: none; }
+  /* In the flow, so that large text can't put it over the button. One or two lines fit in the space that is kept anyway. */
+  .hero:not(.is-stage) { padding-bottom: 24px; }
+  .hero:not(.is-stage) .credit { position: static; display: flex !important; flex-direction: column; align-self: start; min-height: 40px; margin-left: var(--gutter); padding-bottom: 10px; pointer-events: none; }
+  .hero:not(.is-stage) .credit[hidden] { visibility: hidden; }
+  .hero:not(.is-stage) .credit::before { content: ""; flex: 11 1 0; }
+  .hero:not(.is-stage) .credit::after { content: ""; flex: 4 1 0; }
+  .credit span { pointer-events: auto; }
   .hero-actions .btn { min-height: 42px; padding: 0 18px; }
   .sheet { border-radius: 22px 22px 0 0; padding-top: 22px; margin-top: -24px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter); scrollbar-width: none; scroll-padding-inline: var(--gutter); }
@@ -752,3 +765,196 @@ dialog::backdrop { background: rgb(18 16 13 / .42); -webkit-backdrop-filter: blu
 }
 
 @media print { .hero, .toolbar, .chips, .card-actions, .votes, .foot, .toasts { display: none !important; } }
+
+/* ---------- keyboard, touch, poor sight ---------- */
+.tab:focus-visible { outline-offset: -2px; } /* the row scrolls, and cuts off what sticks out */
+.toast :focus-visible, .auth-brand :focus-visible { outline-color: #fff; }
+@media (pointer: coarse) {
+  .toast button { min-height: 44px; }
+  .appbar .avatar { width: 44px; height: 44px; }
+}
+@media (max-width: 640px) {
+  .chips { padding-block: 4px; margin-block: 16px -2px; } /* the same height, with room for the ring */
+  /* The words go all the way across the photo here, and a photo can be a white sky. */
+  .hero:not(.is-stage) .media-scrim {
+    background:
+      linear-gradient(180deg, rgb(10 9 8 / .55) 0%, rgb(10 9 8 / .3) 22%, rgb(10 9 8 / .62) 46%, rgb(10 9 8 / .85) 100%),
+      linear-gradient(90deg, rgb(10 9 8 / .3) 0%, rgb(10 9 8 / 0) 75%);
+  }
+}
+/* The button of a form stays in place: whoever tabs into a field finds it above that. With very large text, or zoomed in, there is no room for both. */
+.pf-form :is(input, textarea, button, summary) { scroll-margin-block: 1.5rem 11rem; }
+@media (max-height: 30em) { .pf-foot { position: static; } }
+/* In a dialog, what gets the focus while a message is shown stays above it. */
+dialog:has(.toast) .dialog-body { scroll-padding-bottom: 9rem; }
+/* The user's own colours: what is chosen, on or open is told by a background, which these take away. */
+@media (forced-colors: active) {
+  .pick input:checked + span, .switch input:checked, .tab[aria-selected="true"], .views button[aria-pressed="true"], .chip[aria-pressed="true"] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; outline-color: Highlight; }
+  .pick input:checked + span *, .tab[aria-selected="true"] *, .views button[aria-pressed="true"] *, .chip[aria-pressed="true"] * { background: none !important; color: inherit !important; }
+  .pick input:checked + span::after { border-color: HighlightText !important; }
+  .tab[aria-selected="true"] { outline-color: HighlightText; }
+  .tab[aria-selected="true"]:focus-visible { outline-offset: -5px; }
+  .segment, .views { border: 1px solid ButtonText; }
+  .switch input { border: 2px solid ButtonText; }
+  .switch input::after { forced-color-adjust: none; background: ButtonText; top: 1px; left: 1px; }
+  .switch input:checked::after { background: HighlightText; }
+  .btn, .toast { border: 1px solid ButtonText; }
+  .pf-foot { background: Canvas; }
+  .input:focus, .textarea:focus, .tags:focus-within { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+
+/* ---------- individual accounts ----------
+   A rule for a shared class starts with .is-me (on <html> for a person), so a business's screens stay as they are.
+   The first ones are for both: with large text on a phone, the review form and Settings scrolled sideways, and the
+   button at the foot of the form lost letters. */
+.field, .pf-head, .pf-section, .research-note, .set, .set-section { grid-template-columns: minmax(0, 1fr); }
+.appbar { flex-wrap: wrap; gap: 10px 8px; }
+.sources li, .src, .src a { max-width: 100%; }
+.pf-foot .btn { padding-block: 8px; white-space: normal; }
+.who .avatar { flex: none; }
+.who span, .pf-form > .hint { overflow-wrap: anywhere; }
+.link > .spinner { display: inline-block; width: 12px; height: 12px; margin-left: 6px; vertical-align: -1px; }
+
+/* dialogs: "Leave without saving?" stays a small one on a phone */
+.modal.ask { width: min(400px, 100vw - 32px); height: fit-content; }
+.modal.ask .dialog-box { height: auto; border-radius: 24px; }
+.ask .icon-btn { display: none; }
+.ask .dialog-actions { flex-wrap: wrap; padding: 0; }
+
+/* sign-up and the form */
+.segment-row { grid-auto-flow: column; }
+.segment-row .pick span { justify-content: center; padding: 6px 10px; }
+.segment-row .pick input:checked + span { box-shadow: inset 0 0 0 2px var(--ink); }
+.auth-form .segment-row { margin-top: 10px; }
+.auth-statement { display: grid; align-content: end; min-height: 4.16em; }
+.auth-short { display: none; }
+.auth-form .btn-secondary { padding-block: 8px; white-space: normal; text-align: center; }
+.auth-terms { text-align: center; }
+.eg { display: grid; gap: 2px; }
+@media (min-width: 961px) { /* the panel stays put while the form beside it changes */
+  .auth-brand { align-self: start; position: sticky; top: 0; min-height: 100svh; }
+  .auth[data-mode=signup] .auth-statement { min-height: 6.24em; }
+}
+@media (max-width: 960px) { /* the front page says what this is, with both ways in as high as they go */
+  .auth[data-mode=signin] .auth-statement { min-height: 0; }
+  .auth[data-mode=signin] .auth-short { display: block; margin-top: 10px; max-width: 40ch; line-height: 1.45; color: rgb(247 243 234 / .86); text-wrap: balance; }
+}
+@media (max-width: 640px) {
+  .auth[data-mode=signin] { grid-template-rows: auto 1fr; }
+  .auth[data-mode=signin] .auth-brand { gap: 12px; padding-block: 14px 18px; }
+  .auth[data-mode=signin] .auth-short { margin-top: 8px; }
+  .auth[data-mode=signin] .auth-board { margin-top: 14px; }
+  .auth[data-mode=signin] .auth-panel { padding-block: 20px 28px; }
+  .auth[data-mode=signin] .auth-form { gap: 12px; }
+  .auth[data-mode=signin] .auth-form > div:empty { display: none; }
+  .auth[data-mode=signin] .auth-form .btn-secondary { margin-top: -2px; }
+}
+@media (max-width: 20em) { .auth[data-mode=signin] :is(.auth-board, .auth-form > .lede) { display: none; } } /* large text on a phone: both ways in come before the rest */
+.pick-headings { display: grid; gap: 16px; }
+.pick-headings .snap-k { margin-bottom: 8px; }
+.pf-lead { color: var(--ink-2); }
+.pf-form summary .hint { display: block; font-weight: 400; }
+.note-lines { display: grid; gap: 8px; margin: 0; }
+.note-lines div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.note-lines dt { flex: 0 0 5rem; font-size: .875rem; color: var(--muted); }
+.note-lines dd { flex: 1 1 10rem; margin: 0; }
+.note-foot { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--accent-tint); font-size: .9375rem; color: var(--ink-2); }
+.note-foot .src { font-size: inherit; }
+.note-foot .src a { color: var(--accent-ink); }
+.share-box { display: grid; gap: 20px; padding: 20px 22px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); }
+.share-box .switch input:not(:checked) { box-shadow: inset 0 0 0 2px var(--muted); }
+[data-field=facts] .picks { display: grid; }
+[data-field=facts] .pick input { z-index: 1; }
+[data-field=facts] .pick span { position: relative; display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 10px 14px 10px 44px; border-radius: 14px; text-align: left; white-space: normal; }
+[data-field=facts] .pick span::after { content: ""; position: absolute; left: 14px; top: 12px; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 5px; }
+[data-field=facts] .pick input:checked + span::after { border-color: var(--accent); }
+[data-field=facts] .pick input:checked + span::before { position: absolute; left: 17px; top: 15px; margin: 0; }
+[data-field=facts] .pick b { font-weight: 600; }
+[data-field=facts] .pick small { font-size: .875rem; font-weight: 400; line-height: 1.4; }
+.plain { display: grid; gap: 18px; margin: 0; }
+.plain dt { font-weight: 650; }
+.plain dd { margin: 3px 0 0; color: var(--ink-2); font-size: .9375rem; }
+
+/* the page */
+.thin { margin-top: 26px; text-align: center; font-size: .9375rem; color: var(--muted); }
+.thin-top { margin: 14px 0; text-align: left; }
+.pill-value { height: auto; min-height: 24px; padding-block: 3px; white-space: normal; }
+.tl-due::after { background: var(--accent); }
+.on-phone { display: none; }
+.card-org span.card-by { display: grid; white-space: normal; overflow-wrap: anywhere; }
+.card-by small { font-size: inherit; }
+.card-do { display: flex; flex-wrap: wrap; gap: 10px; flex: 1 0 100%; }
+.card-foot .card-do > * { flex: 0 0 auto; height: 38px; }
+.signal-unread { flex: 1 1 0; min-width: 0; align-items: flex-start; line-height: 1.4; color: var(--warn); }
+.signal-unread .i { flex: none; margin-top: 1px; }
+.icard-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.icard-go .card-go { height: 36px; padding: 0 14px; font-size: .875rem; }
+.card-go { display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .9063rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
+.card-do .agent-btn { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); box-shadow: none; }
+a.set-link { text-decoration: none; }
+
+/* shared classes, for a person only */
+.is-me :is(.hint, .set-note, .auth-terms, .foot) { font-size: .9375rem; color: var(--ink-2); }
+.is-me .error-slot:empty { display: none; }
+.is-me .pf-form [aria-invalid=true] { scroll-margin-bottom: 17rem; } /* its hint and its error are under it */
+.is-me .pf-form [name=headline] { min-height: 0; }
+.is-me .pf-form .segment .pick input:checked + span { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-ink); }
+.is-me .dialog-body > .set-form { padding: 0; }
+.is-me .modal .dialog-body:has(.pf-foot) { padding-bottom: 0; }
+.is-me .modal .pf-foot { margin-bottom: 0; }
+.is-me .card-foot { flex-wrap: wrap; gap: 10px 14px; }
+.is-me .card-title { scroll-margin-bottom: 24px; }
+.is-me :is(.card, .icard, .research-note, .tl-item, .state) { min-width: 0; overflow-wrap: anywhere; }
+.is-me .card-org { align-items: flex-start; }
+.is-me .refresh-bar { margin-bottom: 18px; }
+.is-me .fact { padding-block: 4px; }
+.is-me .fact span { white-space: normal; }
+.is-me .tag { height: auto; min-height: 32px; max-width: 100%; overflow-wrap: anywhere; }
+.is-me :is(.src a span, .card-cat) { white-space: normal; overflow-wrap: anywhere; }
+.is-me .views button { white-space: nowrap; }
+.is-me :is(.toolbar, .tl-when) { flex-wrap: wrap; }
+.is-me :is(.hero .display, .stage-title) { overflow-wrap: break-word; }
+.is-me .stage-title { max-width: min(22ch, 100%); }
+@media (pointer: coarse) {
+  .is-me :is(.pick span, .chip, .views button, .btn, .agent-btn, .card-go, .icon-btn, .tag) { min-height: 44px; }
+  .is-me .icon-btn { min-width: 44px; }
+  .is-me .tag button { width: 44px; height: 44px; margin-block: -9px; }
+  .is-me summary { display: flex; align-items: center; min-height: 44px; }
+  /* What a finger can hit is 44 px at least, while what the eye sees stays as it is. */
+  :is(.is-me, .auth) :is(.link, .wordmark), .is-me :is(.foot button, button.avatar, .check, .note-foot .src a) { position: relative; }
+  :is(.is-me, .auth) a.link { display: inline-block; }
+  :is(.is-me, .auth) :is(.link, .wordmark, .pw .icon-btn)::before, .is-me :is(.foot button, button.avatar, .check, .note-foot .src a)::before {
+    content: ""; position: absolute; top: 50%; left: 50%; width: 100%; height: 100%; min-width: 44px; min-height: 44px; transform: translate(-50%, -50%);
+  }
+  .auth .label-row .link::before { top: auto; bottom: -7px; transform: translateX(-50%); } /* its box is under it */
+  .is-me .pf-form > .hint .link::before { top: calc(50% - 5px); } /* the foot is under it */
+}
+/* The first wait: the last line and the photo credit under it are both in the flow. The credit's line is kept free until
+   the photo is there. */
+.hero-stage .stage-foot { padding-bottom: 8px; }
+.hero.is-stage .credit { position: static; display: block !important; align-self: end; min-height: 1.3em; margin: 0 var(--gutter) 18px; max-width: calc(100% - 2 * var(--gutter)); }
+.hero.is-stage .credit[hidden] { visibility: hidden; }
+/* The agent's tip hangs over the next card, not over what we say about the page above it. */
+.is-me .card:has(.agent-btn:is(:hover, :focus-visible)) { position: relative; z-index: 1; }
+.is-me .card-foot .agent-btn::after { inset: calc(100% + 2px) auto auto 0; transform: none; width: max-content; max-width: min(18rem, 74vw); line-height: 1.35; white-space: normal; }
+.is-me .card-foot .agent-btn:hover::before { inset: 100% 0 auto; }
+@media (min-width: 641px) {
+  .is-feature .card-foot .card-do { flex: 0 0 auto; }
+  .is-me .is-feature .card-foot .agent-btn::after { left: auto; right: 0; }
+}
+@media (max-width: 760px) {
+  .bullseye-wide, .is-me .sit { display: none; }
+  .on-phone { display: inline; }
+  .is-me .tabs { padding-inline-end: 44px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); } /* more to the right */
+}
+@media (max-width: 640px) {
+  .modal-sm { width: 100vw; }
+  .is-me .hero .display { font-size: min(clamp(2.3rem, 1.4rem + 4.6vw, 2.9rem), 10vw); }
+  .is-me .stage-title { font-size: min(1.55rem, 9vw); }
+  .hero.is-stage .credit { align-self: start; }
+  /* One wide button; the agent beside the thumbs, as text. */
+  .is-me .card-do { display: contents; }
+  .is-me .card-foot .card-go { order: 4; flex: 1 0 100%; height: 44px; }
+  .is-me .card-foot .agent-btn { order: 5; flex: 0 1 auto; height: auto; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); white-space: normal; text-align: left; }
+  .is-me .card-foot .votes { order: 6; }
+}

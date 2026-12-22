@@ -7,11 +7,13 @@
 //! No dependencies beyond serde: dates, URL normalisation and text helpers are hand-rolled.
 
 pub mod date;
+pub mod life;
 pub mod links;
 pub mod text;
 
 use serde::{Deserialize, Serialize};
 
+pub use crate::life::{Audience, Facts, Guide, OnlyFor};
 use crate::text::{clean_list, squash, truncate};
 
 // ---------------------------------------------------------------------------------------------
@@ -153,6 +155,16 @@ pub struct Profile {
     pub languages: Vec<String>,
     /// Set by research; None when filled in by hand.
     pub research: Option<Research>,
+    /// Who the account is for. Left out of a business's JSON, which reads as it always has.
+    #[serde(skip_serializing_if = "Audience::is_business")]
+    pub kind: Audience,
+    /// Individuals only: whether what they're building is a registered company. `None`: not said.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub registered: Option<bool>,
+    /// Individuals only: the groups they ticked, for programmes limited to them. `None` while they
+    /// haven't chosen to say, which is how everyone starts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub facts: Option<Facts>,
 }
 
 /// What auto-onboarding found, kept with the profile so the person can see where it came from.
@@ -165,6 +177,9 @@ pub struct Research {
     pub summary: String,
     /// Pages the research relied on.
     pub sources: Vec<String>,
+    /// Individuals only: sites they linked to that we couldn't open.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub missed: Vec<String>,
     /// Unix seconds.
     pub researched_at: i64,
 }
@@ -174,7 +189,7 @@ impl Profile {
     /// Apply to anything that comes from a person or a model before storing it.
     pub fn sanitized(mut self) -> Profile {
         self.headline = truncate(&squash(&self.headline), 200);
-        self.stage = if is_stage(self.stage.trim()) {
+        self.stage = if self.kind.is_stage(self.stage.trim()) {
             self.stage.trim().to_string()
         } else {
             String::new()
@@ -194,7 +209,7 @@ impl Profile {
         };
         let mut seeking: Vec<String> = Vec::new();
         for id in self.seeking.iter().map(|s| s.trim().to_lowercase()) {
-            if is_opportunity_type(&id) && !seeking.contains(&id) {
+            if self.kind.is_type(&id) && !seeking.contains(&id) {
                 seeking.push(id);
             }
         }
@@ -215,11 +230,16 @@ impl Profile {
                 0.0
             };
             r.summary = truncate(r.summary.trim(), 600);
+            r.missed = clean_list(std::mem::take(&mut r.missed), 5, 80);
             r.sources = clean_list(std::mem::take(&mut r.sources), 12, 500)
                 .into_iter()
                 .filter(|l| links::is_http_url(l))
                 .collect();
         }
+        if self.kind.is_business() {
+            (self.registered, self.facts) = (None, None);
+        }
+        self.facts = self.facts.map(|f| Facts::new(f.ids()));
         self
     }
 
@@ -272,6 +292,10 @@ pub struct Opportunity {
     /// Where it was found: empty or "web" for the public web, otherwise the connector it came
     /// from ("slack", "microsoft", "confluence") — then `url` opens it in that tool.
     pub source: String,
+    /// Individuals only: who its page turns everyone else away from, or the group whose search
+    /// found it. The page never gets it.
+    #[serde(skip_serializing_if = "OnlyFor::is_empty")]
+    pub only_for: OnlyFor,
 }
 
 impl Opportunity {
@@ -288,7 +312,8 @@ impl Opportunity {
         }
         self.organization = truncate(&squash(&self.organization), 120);
         let cat = self.category.trim().to_lowercase();
-        self.category = if is_opportunity_type(&cat) {
+        let known = [Audience::Business, Audience::Individual];
+        self.category = if known.iter().any(|a| a.is_type(&cat)) {
             cat
         } else {
             "other".to_string()
@@ -320,7 +345,29 @@ impl Opportunity {
         } else {
             String::new()
         };
+        self.only_for = std::mem::take(&mut self.only_for).sanitized();
         Some(self)
+    }
+
+    /// Whether an individual may have this find, given what they ticked (`None`: the switch is
+    /// off). Asked when results are stored and when ticks change, which can be during a run.
+    pub fn fits(&self, ticks: Option<&Facts>) -> bool {
+        matches!(self.only_for.fit(ticks), life::Fit::Open | life::Fit::Yours)
+    }
+
+    /// Shown because of a group they ticked. Its title would say which, so no prompt contains it.
+    pub fn for_group(&self) -> bool {
+        !self.only_for.is_empty()
+    }
+
+    /// Says something about a person's health, money, home or groups: their emails count it and
+    /// never name it. Only asked about individuals.
+    pub fn is_personal(&self) -> bool {
+        self.for_group()
+            || matches!(
+                self.category.as_str(),
+                "claims" | "home" | "health" | "community" | "other"
+            )
     }
 
     /// The dedupe key: the normalised URL.
@@ -845,6 +892,7 @@ pub fn meta_json() -> serde_json::Value {
         "reach": pairs(REACH),
         "frequencies": Frequency::ALL.iter().map(|f| serde_json::json!({ "id": f.as_str(), "label": f.label() })).collect::<Vec<_>>(),
         "ai_models": AI_MODELS,
+        "individual": life::meta_json(),
     })
 }
 

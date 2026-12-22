@@ -1,4 +1,8 @@
-//! The three emails: welcome, digest, password reset.
+//! The emails: welcome, digest, password reset. A business and a person get their own words for the
+//! first two, in the same layout.
+//!
+//! Other people see inboxes. An email to a person therefore gives nothing away in its subject or its
+//! preview, names no focus area, reason or town, and only counts the finds that are personal.
 //!
 //! HTML that survives real email clients: nested tables, inline styles, a 600 px column, a hidden
 //! preheader, `bgcolor` for Outlook, and a small `<style>` block that only improves things where
@@ -12,6 +16,8 @@ use crate::{Config, Email};
 
 /// The app's own accent, for emails that aren't styled for a person yet.
 pub const DEFAULT_ACCENT: &str = "#2563eb";
+/// Before a person's page has its own colour: the green of the page they signed up on.
+pub const PERSON_ACCENT: &str = "#1d6b57";
 /// The most opportunities listed in one digest.
 pub const DIGEST_MAX_ITEMS: usize = 8;
 
@@ -263,42 +269,105 @@ fn signature(cfg: &Config) -> String {
 // Welcome
 // ---------------------------------------------------------------------------------------------
 
-/// Sent right after sign-up. `first_name` is the business name (one account per business).
+/// What a welcome email says. The layout is the same for everyone.
+struct Welcome<'a> {
+    subject: String,
+    preheader: &'a str,
+    intro: String,
+    steps: [(&'a str, &'a str); 3],
+    button: &'a str,
+    /// A paragraph after the button, or "".
+    note: &'a str,
+    accent: &'a str,
+}
+
+/// Sent to a business right after sign-up. `first_name` is the business name (one account per
+/// business).
 pub fn welcome(cfg: &Config, first_name: &str, to: &str) -> Email {
     let app = squash(&cfg.app_name);
     let name = business(first_name);
-    let subject = match &name {
-        Some(b) => format!("Welcome to {app}, {b}"),
-        None => format!("Welcome to {app}"),
-    };
-    let home = http(&cfg.public_url);
     let thanks = match &name {
         Some(b) => format!("Thanks for setting up {app} for {b}."),
         None => format!("Thanks for setting up {app} for your business."),
     };
     let what = "We look for current opportunities that fit your business, such as new customers and tenders, partners, funding and incentives, rule changes and new markets, and keep them on one page. Each one links to its source and says why it matters to you.";
-    let steps = [
-        (
-            "Tell us about the business.",
-            "Fill in a short profile, or let us draft one from public information for you to check. It takes a couple of minutes.",
-        ),
-        (
-            "We do the searching.",
-            "We search the web, read the pages and keep the opportunities that fit what you do and where you want to grow.",
-        ),
-        (
-            "Your page stays current.",
-            "We check again every week, or as often as you like, and email you when something new turns up.",
-        ),
-    ];
+    let w = Welcome {
+        subject: match &name {
+            Some(b) => format!("Welcome to {app}, {b}"),
+            None => format!("Welcome to {app}"),
+        },
+        preheader: "Your opportunities page is almost ready. Here's what happens next.",
+        intro: format!("{thanks} {what}"),
+        steps: [
+            (
+                "Tell us about the business.",
+                "Fill in a short profile, or let us draft one from public information for you to check. It takes a couple of minutes.",
+            ),
+            (
+                "We do the searching.",
+                "We search the web, read the pages and keep the opportunities that fit what you do and where you want to grow.",
+            ),
+            (
+                "Your page stays current.",
+                if cfg.digests {
+                    "We check again every week, or as often as you like, and email you when something new turns up."
+                } else {
+                    "We check again every week, or as often as you like."
+                },
+            ),
+        ],
+        button: "Set up your page",
+        note: "",
+        accent: DEFAULT_ACCENT,
+    };
+    render_welcome(cfg, to, w)
+}
 
-    let mut body = paragraph(&format!("{} {}", esc(&thanks), esc(what)));
+/// Sent to a person right after sign-up. Everyone gets the same text, because nobody has confirmed
+/// that the address is theirs.
+pub fn welcome_person(cfg: &Config, first_name: &str, to: &str) -> Email {
+    let app = squash(&cfg.app_name);
+    let w = Welcome {
+        subject: match business(first_name) {
+            Some(n) => format!("Welcome to {app}, {n}"),
+            None => format!("Welcome to {app}"),
+        },
+        preheader: "Your page is being put together. Here's what happens next.",
+        intro: format!(
+            "Thanks for joining. {app} looks for what's open to you right now: grants and programmes, work, bursaries, money you can claim and people who can help. Each one links to the page it came from, so you can check it yourself."
+        ),
+        steps: [
+            (
+                "Check your profile.",
+                "We draft it from what you told us. Change anything that isn't right.",
+            ),
+            (
+                "We do the looking.",
+                "We search, read the pages and keep what's open and fits.",
+            ),
+            (
+                "Your page stays current.",
+                "We look again every week, or as often as you choose in Settings.",
+            ),
+        ],
+        button: "Open your page",
+        note: "Nothing we show you should charge you to apply. If a page asks for money up front, close it.",
+        accent: PERSON_ACCENT,
+    };
+    render_welcome(cfg, to, w)
+}
+
+fn render_welcome(cfg: &Config, to: &str, w: Welcome) -> Email {
+    let app = squash(&cfg.app_name);
+    let home = http(&cfg.public_url);
+
+    let mut body = paragraph(&esc(&w.intro));
     body.push_str("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:4px 0 20px 0;\">");
-    for (i, (lead, rest)) in steps.iter().enumerate() {
+    for (i, (lead, rest)) in w.steps.iter().enumerate() {
         body.push_str(&format!(
             "<tr><td width=\"36\" valign=\"top\" style=\"padding:0 0 14px 0;font-family:{FONT};font-size:15px;font-weight:700;line-height:1.6;color:{accent};\" class=\"accent\">{n}.</td>\
 <td valign=\"top\" class=\"text\" style=\"padding:0 0 14px 0;font-family:{FONT};font-size:15px;line-height:1.6;color:{BODY};\"><strong class=\"title\" style=\"color:{INK};\">{lead}</strong> {rest}</td></tr>",
-            accent = accent_on_light(DEFAULT_ACCENT),
+            accent = accent_on_light(w.accent),
             n = i + 1,
             lead = esc(lead),
             rest = esc(rest)
@@ -306,7 +375,10 @@ pub fn welcome(cfg: &Config, first_name: &str, to: &str) -> Email {
     }
     body.push_str("</table>");
     if let Some(u) = &home {
-        body.push_str(&button("Set up your page", u, DEFAULT_ACCENT));
+        body.push_str(&button(w.button, u, w.accent));
+    }
+    if !w.note.is_empty() {
+        body.push_str(&paragraph(&esc(w.note)));
     }
     body.push_str(&paragraph(&format!(
         "Glad to have you,<br>The {} team",
@@ -321,22 +393,25 @@ pub fn welcome(cfg: &Config, first_name: &str, to: &str) -> Email {
     let html = layout(
         cfg,
         Layout {
-            title: &subject,
-            preheader: "Your opportunities page is almost ready. Here's what happens next.",
-            accent: DEFAULT_ACCENT,
+            title: &w.subject,
+            preheader: w.preheader,
+            accent: w.accent,
             eyebrow: "Welcome",
-            heading: &subject,
+            heading: &w.subject,
             body,
             footer,
         },
     );
 
-    let mut text = format!("{subject}\n\n{thanks} {what}\n\nWhat happens next:\n\n");
-    for (i, (lead, rest)) in steps.iter().enumerate() {
+    let mut text = format!("{}\n\n{}\n\nWhat happens next:\n\n", w.subject, w.intro);
+    for (i, (lead, rest)) in w.steps.iter().enumerate() {
         text.push_str(&format!("{}. {lead} {rest}\n\n", i + 1));
     }
     if let Some(u) = &home {
-        text.push_str(&format!("Set up your page: {u}\n\n"));
+        text.push_str(&format!("{}: {u}\n\n", w.button));
+    }
+    if !w.note.is_empty() {
+        text.push_str(&format!("{}\n\n", w.note));
     }
     text.push_str(&format!(
         "Glad to have you,\nThe {app} team\n\n--\nYou're getting this because an account was created with {} on {app}. If that wasn't you, you can ignore this email.\n",
@@ -345,10 +420,11 @@ pub fn welcome(cfg: &Config, first_name: &str, to: &str) -> Email {
 
     Email {
         to: to.trim().to_string(),
-        subject,
+        subject: w.subject,
         text,
         html,
         tag: "welcome".into(),
+        ..Default::default()
     }
 }
 
@@ -410,6 +486,59 @@ fn item(o: &Opportunity) -> Item {
     }
 }
 
+/// A find as an email to a person may show it: no focus area and no reason.
+fn plain_item(o: &Opportunity) -> Item {
+    let mut it = item(o);
+    let org = squash(&o.organization);
+    it.meta = [
+        truncate(&org, 80),
+        o.deadline
+            .as_deref()
+            .and_then(model::date::ymd_prefix)
+            .map(|d| format!("Closes {}", model::date::human(&d)))
+            .unwrap_or_default(),
+        truncate(&squash(&o.value), 60),
+    ]
+    .into_iter()
+    .filter(|m| !m.is_empty())
+    .collect();
+    it.why = String::new();
+    if squash(&o.title).is_empty() {
+        it.title = "A find".into();
+    }
+    it
+}
+
+/// The best few, best first.
+fn best(finds: &[Opportunity], as_item: fn(&Opportunity) -> Item) -> Vec<Item> {
+    let mut sorted: Vec<&Opportunity> = finds.iter().collect();
+    sorted.sort_by_key(|o| std::cmp::Reverse(o.score));
+    sorted
+        .into_iter()
+        .take(DIGEST_MAX_ITEMS)
+        .map(as_item)
+        .collect()
+}
+
+/// What a digest says. The layout is the same for everyone.
+struct Digest<'a> {
+    subject: String,
+    preheader: String,
+    heading: String,
+    intro: String,
+    eyebrow: String,
+    items: Vec<Item>,
+    /// A paragraph in place of the list, or "".
+    instead: &'a str,
+    /// New ones that aren't listed.
+    more: usize,
+    /// The button, when it counts what is on the page. None: "Open your page".
+    see_all: Option<String>,
+    accent: &'a str,
+    /// "You're getting this because … are on for <address>."
+    what: &'a str,
+}
+
 /// The digest after a refresh: the new opportunities (best first) and a link back to the page.
 /// `first_name` is the business name; `theme_label` and `accent` (#rrggbb) style it like the
 /// business's page.
@@ -422,59 +551,139 @@ pub fn digest(
     theme_label: &str,
     accent: &str,
 ) -> Email {
-    let app = squash(&cfg.app_name);
-    let accent_light = accent_on_light(accent);
     let who = business(first_name).unwrap_or_else(|| "your business".to_string());
-    let mut sorted: Vec<&Opportunity> = new_items.iter().collect();
-    sorted.sort_by_key(|o| std::cmp::Reverse(o.score));
-    let items: Vec<Item> = sorted
-        .iter()
-        .take(DIGEST_MAX_ITEMS)
-        .map(|o| item(o))
-        .collect();
+    let items = best(new_items, item);
     let n = new_items.len();
-    let more = n.saturating_sub(items.len());
     let total = total_active.max(n);
-    let label = {
-        let l = truncate(&squash(theme_label), 40);
-        if l.is_empty() {
+    let label = truncate(&squash(theme_label), 40);
+    let d = Digest {
+        subject: match n {
+            0 => format!("No new opportunities for {who} this time"),
+            1 => format!("A new opportunity for {who}"),
+            _ => format!("{n} new opportunities for {who}"),
+        },
+        preheader: match items.first() {
+            Some(first) if n > 1 => {
+                format!("{} and {} more, picked for {who}.", first.title, n - 1)
+            }
+            Some(first) => format!("{}, picked for {who}.", first.title),
+            None => "We looked again and your page is current.".to_string(),
+        },
+        heading: match n {
+            0 => "Nothing new this time".to_string(),
+            _ => format!("New opportunities for {who}"),
+        },
+        intro: match n {
+            0 => format!(
+                "We looked again and found nothing new that fits {who}. Your page still has everything we found before."
+            ),
+            1 => "We found one new opportunity since we last looked.".to_string(),
+            _ => format!(
+                "We found {n} new opportunities since we last looked. Here they are, best match first."
+            ),
+        },
+        eyebrow: if label.is_empty() {
             "Your opportunities".to_string()
         } else {
-            l
-        }
+            label
+        },
+        more: n.saturating_sub(items.len()),
+        items,
+        instead: "",
+        see_all: (total > 0).then(|| format!("See all {total} on your page")),
+        accent,
+        what: "opportunity emails",
     };
+    render_digest(cfg, to, d)
+}
+
+/// The digest for a person. `shown`: the new finds the email may name. `personal`: how many more are
+/// new but only counted ([`Opportunity::is_personal`]). `total_active`: everything on their page.
+pub fn digest_person(
+    cfg: &Config,
+    to: &str,
+    shown: &[Opportunity],
+    personal: usize,
+    total_active: usize,
+    accent: &str,
+) -> Email {
+    let app = squash(&cfg.app_name);
+    let items = best(shown, plain_item);
+    let n = shown.len() + personal;
+    let total = total_active.max(n);
+    let one = n == 1;
+    let nameless = n > 0 && items.is_empty();
+    let d = Digest {
+        subject: match n {
+            0 => format!("No new finds on your {app} page this time"),
+            1 => format!("A new find on your {app} page"),
+            _ => format!("{n} new finds on your {app} page"),
+        },
+        preheader: match n {
+            0 => "We looked again and your page is current.".to_string(),
+            1 => "Open your page to see what it is.".to_string(),
+            _ => "Open your page to see what they are.".to_string(),
+        },
+        heading: match n {
+            0 => "Nothing new this time".to_string(),
+            1 => "A new find".to_string(),
+            _ => format!("{n} new finds"),
+        },
+        intro: match n {
+            0 => "We looked again and found nothing new. Your page still has everything we found before."
+                .to_string(),
+            1 => "We found one new thing since we last looked.".to_string(),
+            _ if nameless => format!("We found {n} new things since we last looked."),
+            _ => format!(
+                "We found {n} new things since we last looked. {}",
+                match items.len() {
+                    all if all == n => "Here they are, best match first.".to_string(),
+                    1 => "Here is one of them.".to_string(),
+                    some => format!("Here are {some} of them, best match first."),
+                }
+            ),
+        },
+        eyebrow: "Your page".to_string(),
+        instead: match (nameless, one) {
+            (false, _) => "",
+            (true, true) => {
+                "We've left the details out of this email because it's personal. It's on your page."
+            }
+            (true, false) => {
+                "We've left the details out of this email because they're personal. They're on your page."
+            }
+        },
+        more: if nameless { 0 } else { n - items.len() },
+        items,
+        see_all: (total > 1).then(|| format!("See all {total} on your page")),
+        accent,
+        what: "emails about new finds",
+    };
+    render_digest(cfg, to, d)
+}
+
+fn render_digest(cfg: &Config, to: &str, d: Digest) -> Email {
+    let app = squash(&cfg.app_name);
+    let accent = d.accent;
+    let accent_light = accent_on_light(accent);
     let home = http(&cfg.public_url);
     let settings = http(&cfg.settings_url());
-
-    let subject = match n {
-        0 => format!("No new opportunities for {who} this time"),
-        1 => format!("A new opportunity for {who}"),
-        _ => format!("{n} new opportunities for {who}"),
-    };
-    let heading = match n {
-        0 => "Nothing new this time".to_string(),
-        _ => format!("New opportunities for {who}"),
-    };
-    let preheader = match items.first() {
-        Some(first) if n > 1 => format!("{} and {} more, picked for {who}.", first.title, n - 1),
-        Some(first) => format!("{}, picked for {who}.", first.title),
-        None => "We looked again and your page is current.".to_string(),
-    };
-    let intro = match n {
-        0 => format!(
-            "We looked again and found nothing new that fits {who}. Your page still has everything we found before."
-        ),
-        1 => "We found one new opportunity since we last looked.".to_string(),
-        _ => format!(
-            "We found {n} new opportunities since we last looked. Here they are, best match first."
-        ),
-    };
+    let Digest {
+        heading,
+        intro,
+        items,
+        more,
+        ..
+    } = &d;
 
     // HTML
-    let mut body = paragraph(&esc(&intro));
+    let mut body = paragraph(&esc(intro));
+    if !d.instead.is_empty() {
+        body.push_str(&paragraph(&esc(d.instead)));
+    }
     if !items.is_empty() {
         body.push_str("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:4px 0 8px 0;\">");
-        for it in &items {
+        for it in items {
             let title = match &it.url {
                 Some(u) => format!(
                     "<a href=\"{}\" target=\"_blank\" rel=\"noopener\" class=\"accent\" style=\"color:{accent_light};text-decoration:none;\">{}</a>",
@@ -508,22 +717,19 @@ pub fn digest(
         }
         body.push_str("</table>");
     }
-    if more > 0 {
+    if *more > 0 {
         body.push_str(&format!(
             "<p class=\"muted\" style=\"margin:0 0 16px 0;font-family:{FONT};font-size:15px;line-height:1.6;color:{MUTED};border-top:1px solid {RULE};padding-top:16px;\">And {more} more on your page.</p>"
         ));
     }
     if let Some(u) = &home {
-        let label = if total > 0 {
-            format!("See all {total} on your page")
-        } else {
-            "Open your page".to_string()
-        };
-        body.push_str(&button(&label, u, accent));
+        let label = d.see_all.as_deref().unwrap_or("Open your page");
+        body.push_str(&button(label, u, accent));
     }
     let footer = {
         let mut f = format!(
-            "You're getting this because opportunity emails are on for {}.",
+            "You're getting this because {} are on for {}.",
+            d.what,
             esc(to)
         );
         match &settings {
@@ -536,11 +742,11 @@ pub fn digest(
     let html = layout(
         cfg,
         Layout {
-            title: &subject,
-            preheader: &preheader,
+            title: &d.subject,
+            preheader: &d.preheader,
             accent,
-            eyebrow: &label,
-            heading: &heading,
+            eyebrow: &d.eyebrow,
+            heading,
             body,
             footer,
         },
@@ -548,6 +754,9 @@ pub fn digest(
 
     // Plain text
     let mut text = format!("{heading}\n\n{intro}\n\n");
+    if !d.instead.is_empty() {
+        text.push_str(&format!("{}\n\n", d.instead));
+    }
     for (i, it) in items.iter().enumerate() {
         text.push_str(&format!("{}. {}\n", i + 1, it.title));
         if !it.meta.is_empty() {
@@ -561,18 +770,16 @@ pub fn digest(
         }
         text.push('\n');
     }
-    if more > 0 {
+    if *more > 0 {
         text.push_str(&format!("And {more} more on your page.\n\n"));
     }
     if let Some(u) = &home {
-        if total > 0 {
-            text.push_str(&format!("See all {total} on your page: {u}\n\n"));
-        } else {
-            text.push_str(&format!("Your page: {u}\n\n"));
-        }
+        let label = d.see_all.as_deref().unwrap_or("Your page");
+        text.push_str(&format!("{label}: {u}\n\n"));
     }
     text.push_str(&format!(
-        "--\nYou're getting this because opportunity emails are on for {}.\n",
+        "--\nYou're getting this because {} are on for {}.\n",
+        d.what,
         squash(to)
     ));
     match &settings {
@@ -583,10 +790,11 @@ pub fn digest(
 
     Email {
         to: to.trim().to_string(),
-        subject,
+        subject: d.subject,
         text,
         html,
         tag: "digest".into(),
+        ..Default::default()
     }
 }
 
@@ -594,7 +802,8 @@ pub fn digest(
 // Password reset
 // ---------------------------------------------------------------------------------------------
 
-/// A password-reset link, valid for an hour. `first_name` is the business name.
+/// A password-reset link, valid for an hour. `first_name` is the business name; a person has none, and
+/// reads "your Prospect account".
 pub fn password_reset(cfg: &Config, first_name: &str, to: &str, reset_url: &str) -> Email {
     let app = squash(&cfg.app_name);
     let subject = format!("Reset your {app} password");
@@ -654,6 +863,7 @@ pub fn password_reset(cfg: &Config, first_name: &str, to: &str, reset_url: &str)
         text,
         html,
         tag: "password-reset".into(),
+        ..Default::default()
     }
 }
 
@@ -671,6 +881,7 @@ mod tests {
             outbox_dir: PathBuf::from("/nonexistent"),
             public_url: "https://prospect.example.org".into(),
             app_name: "Prospect".into(),
+            digests: true,
         }
     }
 
@@ -910,6 +1121,30 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// In the demo nobody is emailed about new finds, so nobody is told that they will be.
+    #[test]
+    fn the_welcome_promises_no_email_that_never_comes() {
+        let told = |digests: bool| {
+            let mail = welcome(
+                &Config { digests, ..cfg() },
+                "Acme Cleaning",
+                "ops@acme.example",
+            );
+            [mail.text, mail.html]
+                .map(|body| body.contains("email you when something new turns up"))
+        };
+        assert_eq!((told(true), told(false)), ([true; 2], [false; 2]));
+        let off = Config {
+            digests: false,
+            ..cfg()
+        };
+        assert!(
+            welcome(&off, "Acme Cleaning", "ops@acme.example")
+                .text
+                .contains("We check again every week, or as often as you like.\n")
+        );
     }
 
     #[test]

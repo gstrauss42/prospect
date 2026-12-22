@@ -1,0 +1,1447 @@
+######## welcome "Acme <Cleaning> & Sons"
+to: thandi@acmeclean.example
+tag: welcome
+subject: Welcome to Prospect, Acme <Cleaning> & Sons
+
+Welcome to Prospect, Acme <Cleaning> & Sons
+
+Thanks for setting up Prospect for Acme <Cleaning> & Sons. We look for current opportunities that fit your business, such as new customers and tenders, partners, funding and incentives, rule changes and new markets, and keep them on one page. Each one links to its source and says why it matters to you.
+
+What happens next:
+
+1. Tell us about the business. Fill in a short profile, or let us draft one from public information for you to check. It takes a couple of minutes.
+
+2. We do the searching. We search the web, read the pages and keep the opportunities that fit what you do and where you want to grow.
+
+3. Your page stays current. We check again every week, or as often as you like, and email you when something new turns up.
+
+Set up your page: https://prospect.example
+
+Glad to have you,
+The Prospect team
+
+--
+You're getting this because an account was created with thandi@acmeclean.example on Prospect. If that wasn't you, you can ignore this email.
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Welcome to Prospect, Acme &lt;Cleaning&gt; &amp; Sons</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #2563eb; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #5182ef !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #5182ef !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Your opportunities page is almost ready. Here&#39;s what happens next.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#2563eb" style="height:6px;line-height:6px;font-size:6px;background-color:#2563eb;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#2563eb;">Welcome</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">Welcome to Prospect, Acme &lt;Cleaning&gt; &amp; Sons</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">Thanks for setting up Prospect for Acme &lt;Cleaning&gt; &amp; Sons. We look for current opportunities that fit your business, such as new customers and tenders, partners, funding and incentives, rule changes and new markets, and keep them on one page. Each one links to its source and says why it matters to you.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;"><tr><td width="36" valign="top" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.6;color:#2563eb;" class="accent">1.</td><td valign="top" class="text" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;"><strong class="title" style="color:#111827;">Tell us about the business.</strong> Fill in a short profile, or let us draft one from public information for you to check. It takes a couple of minutes.</td></tr><tr><td width="36" valign="top" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.6;color:#2563eb;" class="accent">2.</td><td valign="top" class="text" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;"><strong class="title" style="color:#111827;">We do the searching.</strong> We search the web, read the pages and keep the opportunities that fit what you do and where you want to grow.</td></tr><tr><td width="36" valign="top" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.6;color:#2563eb;" class="accent">3.</td><td valign="top" class="text" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;"><strong class="title" style="color:#111827;">Your page stays current.</strong> We check again every week, or as often as you like, and email you when something new turns up.</td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#2563eb" style="border-radius:8px;background-color:#2563eb;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">Set up your page</a></td></tr></table><p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">Glad to have you,<br>The Prospect team</p>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because an account was created with thandi@acmeclean.example on Prospect. If that wasn't you, you can ignore this email.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## reset "Acme <Cleaning> & Sons"
+to: thandi@acmeclean.example
+tag: password-reset
+subject: Reset your Prospect password
+
+Reset your password
+
+We got a request to reset the password for the Acme <Cleaning> & Sons account on Prospect. Choose a new one with this link. It works for one hour and can be used once.
+
+https://prospect.example/reset?token=abc&x=1
+
+If you didn't ask for this, you can ignore this email. The password stays the same, and it can't be changed without this link.
+
+--
+Sent because a password reset was requested for thandi@acmeclean.example on Prospect.
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Reset your Prospect password</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #2563eb; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #5182ef !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #5182ef !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">This link works for one hour.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#2563eb" style="height:6px;line-height:6px;font-size:6px;background-color:#2563eb;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#2563eb;">Your account</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">Reset your password</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We got a request to reset the password for the Acme &lt;Cleaning&gt; &amp; Sons account on Prospect. Choose a new one with the button below. The link works for one hour and can be used once.</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#2563eb" style="border-radius:8px;background-color:#2563eb;"><a href="https://prospect.example/reset?token=abc&amp;x=1" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">Choose a new password</a></td></tr></table><p class="muted" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6b7280;">If the button doesn't work, copy this link into your browser:<br><a href="https://prospect.example/reset?token=abc&amp;x=1" target="_blank" rel="noopener" class="accent" style="color:#2563eb;word-break:break-all;">https://prospect.example/reset?token=abc&amp;x=1</a></p><p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">If you didn't ask for this, you can ignore this email. The password stays the same, and it can't be changed without this link.</p>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+Sent because a password reset was requested for thandi@acmeclean.example on Prospect.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "Acme <Cleaning> & Sons" 0
+to: thandi@acmeclean.example
+tag: digest
+subject: No new opportunities for Acme <Cleaning> & Sons this time
+
+Nothing new this time
+
+We looked again and found nothing new that fits Acme <Cleaning> & Sons. Your page still has everything we found before.
+
+See all 3 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>No new opportunities for Acme &lt;Cleaning&gt; &amp; Sons this time</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">We looked again and your page is current.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">Nothing new this time</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We looked again and found nothing new that fits Acme &lt;Cleaning&gt; &amp; Sons. Your page still has everything we found before.</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 3 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "Acme <Cleaning> & Sons" 1
+to: thandi@acmeclean.example
+tag: digest
+subject: A new opportunity for Acme <Cleaning> & Sons
+
+New opportunities for Acme <Cleaning> & Sons
+
+We found one new opportunity since we last looked.
+
+1. Notice 0: <maintenance> & repairs
+   Sales & customers · Harbour Authority
+   It matches what you do, reason 0.
+   https://source0.example/notice?ref=0&lang=en
+
+See all 4 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>A new opportunity for Acme &lt;Cleaning&gt; &amp; Sons</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Notice 0: &lt;maintenance&gt; &amp; repairs, picked for Acme &lt;Cleaning&gt; &amp; Sons.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">New opportunities for Acme &lt;Cleaning&gt; &amp; Sons</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We found one new opportunity since we last looked.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px 0;"><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source0.example/notice?ref=0&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 0: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Sales &amp; customers &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 0.</p></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 4 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "Acme <Cleaning> & Sons" 2
+to: thandi@acmeclean.example
+tag: digest
+subject: 2 new opportunities for Acme <Cleaning> & Sons
+
+New opportunities for Acme <Cleaning> & Sons
+
+We found 2 new opportunities since we last looked. Here they are, best match first.
+
+1. Notice 1: <maintenance> & repairs
+   Partnerships & channels · Closes 2 Feb 2027 · R250 000 · From Slack
+   It matches what you do, reason 1.
+   https://source1.example/notice?ref=1&lang=en
+
+2. Notice 0: <maintenance> & repairs
+   Sales & customers · Harbour Authority
+   It matches what you do, reason 0.
+   https://source0.example/notice?ref=0&lang=en
+
+See all 5 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>2 new opportunities for Acme &lt;Cleaning&gt; &amp; Sons</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Notice 1: &lt;maintenance&gt; &amp; repairs and 1 more, picked for Acme &lt;Cleaning&gt; &amp; Sons.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">New opportunities for Acme &lt;Cleaning&gt; &amp; Sons</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We found 2 new opportunities since we last looked. Here they are, best match first.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px 0;"><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source1.example/notice?ref=1&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 1: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Partnerships &amp; channels &middot; Closes 2 Feb 2027 &middot; R250 000 &middot; From Slack</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 1.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source0.example/notice?ref=0&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 0: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Sales &amp; customers &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 0.</p></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 5 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "Acme <Cleaning> & Sons" 7
+to: thandi@acmeclean.example
+tag: digest
+subject: 7 new opportunities for Acme <Cleaning> & Sons
+
+New opportunities for Acme <Cleaning> & Sons
+
+We found 7 new opportunities since we last looked. Here they are, best match first.
+
+1. Notice 6: <maintenance> & repairs
+   Talent & skills · Harbour Authority
+   It matches what you do, reason 6.
+   https://source6.example/notice?ref=6&lang=en
+
+2. Notice 5: <maintenance> & repairs
+   Opportunity · Closes 6 Feb 2027 · R250 000
+   It matches what you do, reason 5.
+   https://source5.example/notice?ref=5&lang=en
+
+3. Notice 4: <maintenance> & repairs
+   Market & expansion · Harbour Authority · Closes 5 Feb 2027
+   It matches what you do, reason 4.
+   https://source4.example/notice?ref=4&lang=en
+
+4. Notice 3: <maintenance> & repairs
+   Regulation & compliance · R250 000
+   It matches what you do, reason 3.
+   https://source3.example/notice?ref=3&lang=en
+
+5. Notice 2: <maintenance> & repairs
+   Funding & incentives · Harbour Authority · Closes 3 Feb 2027
+   It matches what you do, reason 2.
+   https://source2.example/notice?ref=2&lang=en
+
+6. Notice 1: <maintenance> & repairs
+   Partnerships & channels · Closes 2 Feb 2027 · R250 000 · From Slack
+   It matches what you do, reason 1.
+   https://source1.example/notice?ref=1&lang=en
+
+7. Notice 0: <maintenance> & repairs
+   Sales & customers · Harbour Authority
+   It matches what you do, reason 0.
+   https://source0.example/notice?ref=0&lang=en
+
+See all 10 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>7 new opportunities for Acme &lt;Cleaning&gt; &amp; Sons</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Notice 6: &lt;maintenance&gt; &amp; repairs and 6 more, picked for Acme &lt;Cleaning&gt; &amp; Sons.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">New opportunities for Acme &lt;Cleaning&gt; &amp; Sons</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We found 7 new opportunities since we last looked. Here they are, best match first.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px 0;"><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source6.example/notice?ref=6&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 6: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Talent &amp; skills &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 6.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source5.example/notice?ref=5&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 5: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Opportunity &middot; Closes 6 Feb 2027 &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 5.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source4.example/notice?ref=4&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 4: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Market &amp; expansion &middot; Harbour Authority &middot; Closes 5 Feb 2027</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 4.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source3.example/notice?ref=3&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 3: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Regulation &amp; compliance &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 3.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source2.example/notice?ref=2&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 2: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Funding &amp; incentives &middot; Harbour Authority &middot; Closes 3 Feb 2027</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 2.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source1.example/notice?ref=1&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 1: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Partnerships &amp; channels &middot; Closes 2 Feb 2027 &middot; R250 000 &middot; From Slack</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 1.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source0.example/notice?ref=0&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 0: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Sales &amp; customers &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 0.</p></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 10 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "Acme <Cleaning> & Sons" 25
+to: thandi@acmeclean.example
+tag: digest
+subject: 25 new opportunities for Acme <Cleaning> & Sons
+
+New opportunities for Acme <Cleaning> & Sons
+
+We found 25 new opportunities since we last looked. Here they are, best match first.
+
+1. Notice 24: <maintenance> & repairs
+   Regulation & compliance · Harbour Authority
+   It matches what you do, reason 24.
+   https://source24.example/notice?ref=24&lang=en
+
+2. Notice 23: <maintenance> & repairs
+   Funding & incentives · Closes 24 Feb 2027 · R250 000
+   It matches what you do, reason 23.
+   https://source23.example/notice?ref=23&lang=en
+
+3. Notice 22: <maintenance> & repairs
+   Partnerships & channels · Harbour Authority · Closes 23 Feb 2027
+   It matches what you do, reason 22.
+   https://source22.example/notice?ref=22&lang=en
+
+4. Notice 21: <maintenance> & repairs
+   Sales & customers · R250 000
+   It matches what you do, reason 21.
+   https://source21.example/notice?ref=21&lang=en
+
+5. Notice 20: <maintenance> & repairs
+   Talent & skills · Harbour Authority · Closes 21 Feb 2027
+   It matches what you do, reason 20.
+   https://source20.example/notice?ref=20&lang=en
+
+6. Notice 19: <maintenance> & repairs
+   Opportunity · Closes 20 Feb 2027 · R250 000
+   It matches what you do, reason 19.
+   https://source19.example/notice?ref=19&lang=en
+
+7. Notice 18: <maintenance> & repairs
+   Market & expansion · Harbour Authority
+   It matches what you do, reason 18.
+   https://source18.example/notice?ref=18&lang=en
+
+8. Notice 17: <maintenance> & repairs
+   Regulation & compliance · Closes 18 Feb 2027 · R250 000
+   It matches what you do, reason 17.
+   https://source17.example/notice?ref=17&lang=en
+
+And 17 more on your page.
+
+See all 28 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>25 new opportunities for Acme &lt;Cleaning&gt; &amp; Sons</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Notice 24: &lt;maintenance&gt; &amp; repairs and 24 more, picked for Acme &lt;Cleaning&gt; &amp; Sons.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">New opportunities for Acme &lt;Cleaning&gt; &amp; Sons</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We found 25 new opportunities since we last looked. Here they are, best match first.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px 0;"><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source24.example/notice?ref=24&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 24: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Regulation &amp; compliance &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 24.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source23.example/notice?ref=23&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 23: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Funding &amp; incentives &middot; Closes 24 Feb 2027 &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 23.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source22.example/notice?ref=22&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 22: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Partnerships &amp; channels &middot; Harbour Authority &middot; Closes 23 Feb 2027</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 22.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source21.example/notice?ref=21&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 21: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Sales &amp; customers &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 21.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source20.example/notice?ref=20&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 20: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Talent &amp; skills &middot; Harbour Authority &middot; Closes 21 Feb 2027</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 20.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source19.example/notice?ref=19&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 19: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Opportunity &middot; Closes 20 Feb 2027 &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 19.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source18.example/notice?ref=18&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 18: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Market &amp; expansion &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 18.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source17.example/notice?ref=17&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 17: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Regulation &amp; compliance &middot; Closes 18 Feb 2027 &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 17.</p></td></tr></table><p class="muted" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:16px;">And 17 more on your page.</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 28 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## welcome ""
+to: thandi@acmeclean.example
+tag: welcome
+subject: Welcome to Prospect
+
+Welcome to Prospect
+
+Thanks for setting up Prospect for your business. We look for current opportunities that fit your business, such as new customers and tenders, partners, funding and incentives, rule changes and new markets, and keep them on one page. Each one links to its source and says why it matters to you.
+
+What happens next:
+
+1. Tell us about the business. Fill in a short profile, or let us draft one from public information for you to check. It takes a couple of minutes.
+
+2. We do the searching. We search the web, read the pages and keep the opportunities that fit what you do and where you want to grow.
+
+3. Your page stays current. We check again every week, or as often as you like, and email you when something new turns up.
+
+Set up your page: https://prospect.example
+
+Glad to have you,
+The Prospect team
+
+--
+You're getting this because an account was created with thandi@acmeclean.example on Prospect. If that wasn't you, you can ignore this email.
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Welcome to Prospect</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #2563eb; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #5182ef !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #5182ef !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Your opportunities page is almost ready. Here&#39;s what happens next.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#2563eb" style="height:6px;line-height:6px;font-size:6px;background-color:#2563eb;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#2563eb;">Welcome</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">Welcome to Prospect</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">Thanks for setting up Prospect for your business. We look for current opportunities that fit your business, such as new customers and tenders, partners, funding and incentives, rule changes and new markets, and keep them on one page. Each one links to its source and says why it matters to you.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;"><tr><td width="36" valign="top" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.6;color:#2563eb;" class="accent">1.</td><td valign="top" class="text" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;"><strong class="title" style="color:#111827;">Tell us about the business.</strong> Fill in a short profile, or let us draft one from public information for you to check. It takes a couple of minutes.</td></tr><tr><td width="36" valign="top" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.6;color:#2563eb;" class="accent">2.</td><td valign="top" class="text" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;"><strong class="title" style="color:#111827;">We do the searching.</strong> We search the web, read the pages and keep the opportunities that fit what you do and where you want to grow.</td></tr><tr><td width="36" valign="top" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.6;color:#2563eb;" class="accent">3.</td><td valign="top" class="text" style="padding:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;"><strong class="title" style="color:#111827;">Your page stays current.</strong> We check again every week, or as often as you like, and email you when something new turns up.</td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#2563eb" style="border-radius:8px;background-color:#2563eb;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">Set up your page</a></td></tr></table><p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">Glad to have you,<br>The Prospect team</p>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because an account was created with thandi@acmeclean.example on Prospect. If that wasn't you, you can ignore this email.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## reset ""
+to: thandi@acmeclean.example
+tag: password-reset
+subject: Reset your Prospect password
+
+Reset your password
+
+We got a request to reset the password for your Prospect account. Choose a new one with this link. It works for one hour and can be used once.
+
+https://prospect.example/reset?token=abc&x=1
+
+If you didn't ask for this, you can ignore this email. The password stays the same, and it can't be changed without this link.
+
+--
+Sent because a password reset was requested for thandi@acmeclean.example on Prospect.
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Reset your Prospect password</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #2563eb; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #5182ef !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #5182ef !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">This link works for one hour.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#2563eb" style="height:6px;line-height:6px;font-size:6px;background-color:#2563eb;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#2563eb;">Your account</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">Reset your password</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We got a request to reset the password for your Prospect account. Choose a new one with the button below. The link works for one hour and can be used once.</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#2563eb" style="border-radius:8px;background-color:#2563eb;"><a href="https://prospect.example/reset?token=abc&amp;x=1" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">Choose a new password</a></td></tr></table><p class="muted" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6b7280;">If the button doesn't work, copy this link into your browser:<br><a href="https://prospect.example/reset?token=abc&amp;x=1" target="_blank" rel="noopener" class="accent" style="color:#2563eb;word-break:break-all;">https://prospect.example/reset?token=abc&amp;x=1</a></p><p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">If you didn't ask for this, you can ignore this email. The password stays the same, and it can't be changed without this link.</p>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+Sent because a password reset was requested for thandi@acmeclean.example on Prospect.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "" 0
+to: thandi@acmeclean.example
+tag: digest
+subject: No new opportunities for your business this time
+
+Nothing new this time
+
+We looked again and found nothing new that fits your business. Your page still has everything we found before.
+
+See all 3 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>No new opportunities for your business this time</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">We looked again and your page is current.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">Nothing new this time</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We looked again and found nothing new that fits your business. Your page still has everything we found before.</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 3 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "" 1
+to: thandi@acmeclean.example
+tag: digest
+subject: A new opportunity for your business
+
+New opportunities for your business
+
+We found one new opportunity since we last looked.
+
+1. Notice 0: <maintenance> & repairs
+   Sales & customers · Harbour Authority
+   It matches what you do, reason 0.
+   https://source0.example/notice?ref=0&lang=en
+
+See all 4 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>A new opportunity for your business</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Notice 0: &lt;maintenance&gt; &amp; repairs, picked for your business.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">New opportunities for your business</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We found one new opportunity since we last looked.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px 0;"><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source0.example/notice?ref=0&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 0: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Sales &amp; customers &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 0.</p></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 4 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "" 2
+to: thandi@acmeclean.example
+tag: digest
+subject: 2 new opportunities for your business
+
+New opportunities for your business
+
+We found 2 new opportunities since we last looked. Here they are, best match first.
+
+1. Notice 1: <maintenance> & repairs
+   Partnerships & channels · Closes 2 Feb 2027 · R250 000 · From Slack
+   It matches what you do, reason 1.
+   https://source1.example/notice?ref=1&lang=en
+
+2. Notice 0: <maintenance> & repairs
+   Sales & customers · Harbour Authority
+   It matches what you do, reason 0.
+   https://source0.example/notice?ref=0&lang=en
+
+See all 5 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>2 new opportunities for your business</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Notice 1: &lt;maintenance&gt; &amp; repairs and 1 more, picked for your business.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">New opportunities for your business</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We found 2 new opportunities since we last looked. Here they are, best match first.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px 0;"><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source1.example/notice?ref=1&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 1: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Partnerships &amp; channels &middot; Closes 2 Feb 2027 &middot; R250 000 &middot; From Slack</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 1.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source0.example/notice?ref=0&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 0: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Sales &amp; customers &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 0.</p></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 5 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "" 7
+to: thandi@acmeclean.example
+tag: digest
+subject: 7 new opportunities for your business
+
+New opportunities for your business
+
+We found 7 new opportunities since we last looked. Here they are, best match first.
+
+1. Notice 6: <maintenance> & repairs
+   Talent & skills · Harbour Authority
+   It matches what you do, reason 6.
+   https://source6.example/notice?ref=6&lang=en
+
+2. Notice 5: <maintenance> & repairs
+   Opportunity · Closes 6 Feb 2027 · R250 000
+   It matches what you do, reason 5.
+   https://source5.example/notice?ref=5&lang=en
+
+3. Notice 4: <maintenance> & repairs
+   Market & expansion · Harbour Authority · Closes 5 Feb 2027
+   It matches what you do, reason 4.
+   https://source4.example/notice?ref=4&lang=en
+
+4. Notice 3: <maintenance> & repairs
+   Regulation & compliance · R250 000
+   It matches what you do, reason 3.
+   https://source3.example/notice?ref=3&lang=en
+
+5. Notice 2: <maintenance> & repairs
+   Funding & incentives · Harbour Authority · Closes 3 Feb 2027
+   It matches what you do, reason 2.
+   https://source2.example/notice?ref=2&lang=en
+
+6. Notice 1: <maintenance> & repairs
+   Partnerships & channels · Closes 2 Feb 2027 · R250 000 · From Slack
+   It matches what you do, reason 1.
+   https://source1.example/notice?ref=1&lang=en
+
+7. Notice 0: <maintenance> & repairs
+   Sales & customers · Harbour Authority
+   It matches what you do, reason 0.
+   https://source0.example/notice?ref=0&lang=en
+
+See all 10 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>7 new opportunities for your business</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Notice 6: &lt;maintenance&gt; &amp; repairs and 6 more, picked for your business.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">New opportunities for your business</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We found 7 new opportunities since we last looked. Here they are, best match first.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px 0;"><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source6.example/notice?ref=6&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 6: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Talent &amp; skills &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 6.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source5.example/notice?ref=5&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 5: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Opportunity &middot; Closes 6 Feb 2027 &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 5.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source4.example/notice?ref=4&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 4: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Market &amp; expansion &middot; Harbour Authority &middot; Closes 5 Feb 2027</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 4.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source3.example/notice?ref=3&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 3: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Regulation &amp; compliance &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 3.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source2.example/notice?ref=2&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 2: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Funding &amp; incentives &middot; Harbour Authority &middot; Closes 3 Feb 2027</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 2.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source1.example/notice?ref=1&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 1: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Partnerships &amp; channels &middot; Closes 2 Feb 2027 &middot; R250 000 &middot; From Slack</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 1.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source0.example/notice?ref=0&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 0: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Sales &amp; customers &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 0.</p></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 10 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest "" 25
+to: thandi@acmeclean.example
+tag: digest
+subject: 25 new opportunities for your business
+
+New opportunities for your business
+
+We found 25 new opportunities since we last looked. Here they are, best match first.
+
+1. Notice 24: <maintenance> & repairs
+   Regulation & compliance · Harbour Authority
+   It matches what you do, reason 24.
+   https://source24.example/notice?ref=24&lang=en
+
+2. Notice 23: <maintenance> & repairs
+   Funding & incentives · Closes 24 Feb 2027 · R250 000
+   It matches what you do, reason 23.
+   https://source23.example/notice?ref=23&lang=en
+
+3. Notice 22: <maintenance> & repairs
+   Partnerships & channels · Harbour Authority · Closes 23 Feb 2027
+   It matches what you do, reason 22.
+   https://source22.example/notice?ref=22&lang=en
+
+4. Notice 21: <maintenance> & repairs
+   Sales & customers · R250 000
+   It matches what you do, reason 21.
+   https://source21.example/notice?ref=21&lang=en
+
+5. Notice 20: <maintenance> & repairs
+   Talent & skills · Harbour Authority · Closes 21 Feb 2027
+   It matches what you do, reason 20.
+   https://source20.example/notice?ref=20&lang=en
+
+6. Notice 19: <maintenance> & repairs
+   Opportunity · Closes 20 Feb 2027 · R250 000
+   It matches what you do, reason 19.
+   https://source19.example/notice?ref=19&lang=en
+
+7. Notice 18: <maintenance> & repairs
+   Market & expansion · Harbour Authority
+   It matches what you do, reason 18.
+   https://source18.example/notice?ref=18&lang=en
+
+8. Notice 17: <maintenance> & repairs
+   Regulation & compliance · Closes 18 Feb 2027 · R250 000
+   It matches what you do, reason 17.
+   https://source17.example/notice?ref=17&lang=en
+
+And 17 more on your page.
+
+See all 28 on your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>25 new opportunities for your business</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #0c5d56; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #619691 !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #619691 !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Notice 24: &lt;maintenance&gt; &amp; repairs and 24 more, picked for your business.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#0c5d56" style="height:6px;line-height:6px;font-size:6px;background-color:#0c5d56;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0c5d56;">Cleaning</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">New opportunities for your business</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We found 25 new opportunities since we last looked. Here they are, best match first.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px 0;"><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source24.example/notice?ref=24&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 24: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Regulation &amp; compliance &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 24.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source23.example/notice?ref=23&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 23: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Funding &amp; incentives &middot; Closes 24 Feb 2027 &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 23.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source22.example/notice?ref=22&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 22: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Partnerships &amp; channels &middot; Harbour Authority &middot; Closes 23 Feb 2027</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 22.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source21.example/notice?ref=21&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 21: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Sales &amp; customers &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 21.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source20.example/notice?ref=20&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 20: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Talent &amp; skills &middot; Harbour Authority &middot; Closes 21 Feb 2027</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 20.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source19.example/notice?ref=19&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 19: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Opportunity &middot; Closes 20 Feb 2027 &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 19.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source18.example/notice?ref=18&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 18: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Market &amp; expansion &middot; Harbour Authority</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 18.</p></td></tr><tr><td class="rule" style="padding:18px 0;border-top:1px solid #e5e7eb;"><p class="title" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;font-weight:700;color:#111827;"><a href="https://source17.example/notice?ref=17&amp;lang=en" target="_blank" rel="noopener" class="accent" style="color:#0c5d56;text-decoration:none;">Notice 17: &lt;maintenance&gt; &amp; repairs</a></p><p class="muted" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">Regulation &amp; compliance &middot; Closes 18 Feb 2027 &middot; R250 000</p><p class="text" style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#374151;">It matches what you do, reason 17.</p></td></tr></table><p class="muted" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:16px;">And 17 more on your page.</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#0c5d56" style="border-radius:8px;background-color:#0c5d56;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">See all 28 on your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+
+######## digest plain
+to: thandi@acmeclean.example
+tag: digest
+subject: No new opportunities for Acme this time
+
+Nothing new this time
+
+We looked again and found nothing new that fits Acme. Your page still has everything we found before.
+
+Your page: https://prospect.example
+
+--
+You're getting this because opportunity emails are on for thandi@acmeclean.example.
+Change how often we look, or stop these emails: https://prospect.example/settings
+Prospect
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>No new opportunities for Acme this time</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; }
+a { color: #2563eb; }
+@media screen and (max-width: 620px) {
+  .container { width: 100% !important; }
+  .px { padding-left: 22px !important; padding-right: 22px !important; }
+  .h1 { font-size: 22px !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0f1115 !important; }
+  .card { background-color: #1a1d23 !important; }
+  .h1, .title { color: #f3f4f6 !important; }
+  .text { color: #d1d5db !important; }
+  .muted { color: #9ca3af !important; }
+  .rule { border-color: #2d323b !important; }
+  .accent, .accent a, a.accent { color: #5182ef !important; }
+}
+[data-ogsc] .h1, [data-ogsc] .title { color: #f3f4f6 !important; }
+[data-ogsc] .text { color: #d1d5db !important; }
+[data-ogsc] .muted { color: #9ca3af !important; }
+[data-ogsc] .accent, [data-ogsc] a.accent { color: #5182ef !important; }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#f3f4f6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">We looked again and your page is current.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:28px 12px 36px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td class="px muted" style="padding:0 8px 14px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.02em;color:#6b7280;"><a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:none;">Prospect</a></td></tr>
+<tr><td class="card" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:14px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="6" bgcolor="#2563eb" style="height:6px;line-height:6px;font-size:6px;background-color:#2563eb;">&nbsp;</td></tr>
+<tr><td class="px" style="padding:32px 40px 4px 40px;">
+<p class="accent" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#2563eb;">Your opportunities</p>
+<h1 class="h1" style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#111827;">Nothing new this time</h1>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 20px 40px;">
+<p class="text" style="margin:0 0 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#374151;">We looked again and found nothing new that fits Acme. Your page still has everything we found before.</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td align="center" bgcolor="#2563eb" style="border-radius:8px;background-color:#2563eb;"><a href="https://prospect.example" target="_blank" rel="noopener" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">Open your page</a></td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="px muted" style="padding:22px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7280;text-align:center;">
+You're getting this because opportunity emails are on for thandi@acmeclean.example. To change how often we look, or to stop these emails, <a href="https://prospect.example/settings" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">open your settings</a>.<br>Prospect · <a href="https://prospect.example" target="_blank" rel="noopener" class="muted" style="color:#6b7280;text-decoration:underline;">prospect.example</a>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+
+

@@ -1,12 +1,12 @@
 {
   "about": "A final-year student in Lagos wanting scholarships and internships (individual persona).",
   "profile": {
+    "kind": "individual",
     "headline": "Final-year computer science student at the University of Lagos",
-    "stage": "student",
-    "organization": "University of Lagos",
+    "stage": "studying",
     "location": "Lagos, Nigeria",
-    "reach": "global",
-    "seeking": ["fellowships", "jobs", "competitions", "learning"],
+    "reach": "international",
+    "seeking": ["study", "work", "programmes"],
     "interests": ["software engineering", "machine learning", "fintech"],
     "skills": ["Python", "JavaScript", "data analysis"],
     "goals": "Win a fully funded master's scholarship abroad for 2027 and get a paid tech internship before graduating.",

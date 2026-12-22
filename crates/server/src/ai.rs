@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use crate::app;
 use crate::http::ApiError;
 use crate::users::User;
+use crate::words::words;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -288,7 +289,7 @@ pub fn test(user: &User) -> (bool, String) {
         };
     }
     let Some(base) = app().ai.as_ref() else {
-        return (false, crate::runs::MSG_NO_AI.into());
+        return (false, words(user.kind).no_key.into());
     };
     match base.with_model(c.model.clone()).balance_usd() {
         Ok(_) => (

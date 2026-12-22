@@ -25,8 +25,8 @@ use std::time::Duration;
 use base64::Engine as _;
 
 pub use templates::{
-    DEFAULT_ACCENT, DIGEST_MAX_ITEMS, accent_on_dark, accent_on_light, digest, password_reset,
-    welcome,
+    DEFAULT_ACCENT, DIGEST_MAX_ITEMS, PERSON_ACCENT, accent_on_dark, accent_on_light, digest,
+    digest_person, password_reset, welcome, welcome_person,
 };
 
 /// Mailgun's two regions, tried in this order unless `MAILGUN_BASE_URL` says otherwise.
@@ -49,6 +49,8 @@ pub struct Config {
     pub public_url: String,
     /// The product name in emails.
     pub app_name: String,
+    /// `EMAIL_DIGESTS`: whether the email about new finds goes out at all. Off in the demo.
+    pub digests: bool,
 }
 
 impl Config {
@@ -73,6 +75,9 @@ impl Config {
                 .trim_end_matches('/')
                 .to_string(),
             app_name: "Prospect".into(),
+            digests: get("EMAIL_DIGESTS").is_some_and(|v| {
+                matches!(v.to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on")
+            }),
         }
     }
 
@@ -92,6 +97,8 @@ pub struct Email {
     /// What kind of email this is ("welcome", "digest", "password-reset"): Mailgun's `o:tag`,
     /// the outbox file name. Set by the templates; may be empty.
     pub tag: String,
+    /// To a person: the email service is told not to record when they open it or what they click.
+    pub private: bool,
 }
 
 /// Where an email went.
@@ -331,6 +338,9 @@ impl Mailer {
         }
         // Links go straight to the pages (reset tokens never pass through a tracking redirect).
         form.push(("o:tracking-clicks", "no".into()));
+        if email.private {
+            form.push(("o:tracking", "no".into()));
+        }
         if let Some(lu) = self.list_unsubscribe(tag) {
             form.push(("h:List-Unsubscribe", lu));
         }

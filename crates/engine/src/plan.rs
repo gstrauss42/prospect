@@ -9,8 +9,9 @@ use deepseek::{ChatRequest, Thinking};
 use model::{Intel, Profile, Steering};
 use serde_json::Value;
 
-use crate::prompt;
 use crate::util::{array, text, text_any};
+use crate::voice::voice;
+use crate::{prompt, safety};
 
 /// One planned search.
 #[derive(Clone, Debug, PartialEq)]
@@ -38,7 +39,7 @@ pub(crate) fn coming_year(today: &str) -> i64 {
     if month >= 7 { year + 1 } else { year }
 }
 
-const SYSTEM: &str = r#"You plan web searches that find real, current business opportunities for one business. Reply in json.
+pub(crate) const SYSTEM: &str = r#"You plan web searches that find real, current business opportunities for one business. Reply in json.
 
 The searches go to a web search engine like Google. It supports these operators:
 "exact phrase"   -word   site:example.org   -site:example.org   lang:xx (ISO 639-1 code)   after:YYYY-MM-DD   before:YYYY-MM-DD
@@ -81,6 +82,9 @@ Reply with json only, in exactly this shape:
 Focus areas (id: label (what it covers)):
 "#;
 
+/// The second wave's instruction for a business; `{n}` is the number of queries.
+pub(crate) const MORE: &str = "The first round of searches found too little that fits. Write exactly {n} NEW, broader queries from different angles: plain words, at most one operator, no after: and no site:. Try partner, supplier and provider programme pages, companies expanding into its area, funds and accelerators, awards with open entries, and adjacent services. Don't repeat these:";
+
 /// The second-wave request: `n` broader queries from new angles, avoiding those already tried.
 pub(crate) fn request_more(
     today: &str,
@@ -94,7 +98,8 @@ pub(crate) fn request_more(
     req.stage = "plan_more".into();
     let tried_list: Vec<String> = tried.iter().map(|q| format!("- {}", q.q)).collect();
     req = req.text(format!(
-        "The first round of searches found too little that fits. Write exactly {n} NEW, broader queries from different angles: plain words, at most one operator, no after: and no site:. Try partner, supplier and provider programme pages, companies expanding into its area, funds and accelerators, awards with open entries, and adjacent services. Don't repeat these:\n{}",
+        "{}\n{}",
+        voice(profile.kind).plan_more.replace("{n}", &n.to_string()),
         tried_list.join("\n")
     ));
     req.temperature(0.9)
@@ -108,13 +113,20 @@ pub(crate) fn request(
     steering: &Steering,
     n: usize,
 ) -> ChatRequest {
-    let system = format!("{SYSTEM}{}", prompt::categories_block());
+    let v = voice(profile.kind);
+    let system = format!(
+        "{}{}{}",
+        v.plan,
+        profile.kind.types_block(),
+        (v.notes)(profile)
+    );
     let mut user = format!(
-        "Today is {today}. For recent material use after:{after}. The coming year for programmes is {year}.\nWrite exactly {n} queries.\nBusiness model: {model}\n\nThe business:\n{profile}",
+        "Today is {today}. For recent material use after:{after}. The coming year for programmes is {year}.\nWrite exactly {n} queries.{mix}\n\n{subject}:\n{profile}",
         after = after_date(today),
         year = coming_year(today),
-        model = prompt::business_model(profile, intel).describe(),
-        profile = prompt::profile_block(profile),
+        mix = (v.mix)(profile, intel, n),
+        subject = v.subject,
+        profile = (v.describe)(profile),
     );
     let dossier = prompt::intel_block(intel);
     if !dossier.is_empty() {
@@ -137,7 +149,15 @@ pub(crate) fn request(
 /// business itself, no duplicates, at most `n`.
 pub(crate) fn parse(v: &Value, profile: &Profile, today: &str, n: usize) -> Vec<Query> {
     let mut out: Vec<Query> = Vec::new();
-    for item in array(v, &["queries", "searches", "plan"]) {
+    // Each list gives its share. What one has too many of only fills places the others left empty.
+    let lists = voice(profile.kind).plan_lists;
+    let share = lists
+        .iter()
+        .flat_map(|(names, most)| array(v, names).iter().take(*most));
+    let rest = lists
+        .iter()
+        .flat_map(|(names, most)| array(v, names).iter().skip(*most));
+    for item in share.chain(rest) {
         let (raw_q, raw_cat, raw_about) = match item {
             Value::String(s) => (s.clone(), String::new(), String::new()),
             Value::Object(_) => (
@@ -153,10 +173,10 @@ pub(crate) fn parse(v: &Value, profile: &Profile, today: &str, n: usize) -> Vec<
         if leaks_identity(&q, profile) {
             continue;
         }
-        let category = if model::is_opportunity_type(&raw_cat) {
+        let category = if profile.kind.is_type(&raw_cat) {
             raw_cat
         } else {
-            infer_category(&format!("{q} {raw_about}"))
+            (voice(profile.kind).infer)(&format!("{q} {raw_about}"))
                 .map(str::to_string)
                 .unwrap_or_else(|| default_category(profile))
         };
@@ -169,7 +189,7 @@ pub(crate) fn parse(v: &Value, profile: &Profile, today: &str, n: usize) -> Vec<
     out
 }
 
-fn push_unique(out: &mut Vec<Query>, q: Query) -> bool {
+pub(crate) fn push_unique(out: &mut Vec<Query>, q: Query) -> bool {
     let key = q.q.to_lowercase();
     if out.iter().any(|o| o.q.to_lowercase() == key) {
         return false;
@@ -248,7 +268,7 @@ pub(crate) fn plain_words(q: &str) -> String {
     kept.join(" ").replace('"', "")
 }
 
-fn clean_about(raw: &str, q: &str) -> String {
+pub(crate) fn clean_about(raw: &str, q: &str) -> String {
     let a = model::text::squash(raw);
     let a = if a.is_empty() { plain_words(q) } else { a };
     // The model's casing is kept: lowercasing the first letter mangles names ("south African").
@@ -258,7 +278,7 @@ fn clean_about(raw: &str, q: &str) -> String {
 /// True when a query would search for the business itself (its name, website, email or phone).
 pub(crate) fn leaks_identity(q: &str, profile: &Profile) -> bool {
     let lower = q.to_lowercase();
-    if lower.contains('@') || looks_like_phone(&lower) {
+    if lower.contains('@') || !safety::phone_ranges(&lower, false).is_empty() {
         return true;
     }
     for link in profile
@@ -275,32 +295,6 @@ pub(crate) fn leaks_identity(q: &str, profile: &Profile) -> bool {
     }
     let org = profile.organization.trim().to_lowercase();
     org.chars().count() >= 3 && contains_phrase(&lower, &org)
-}
-
-/// Seven or more digits in a row, or nine or more split by single spaces or dashes
-/// ("082 123 4567"). Years ("2027 2028") and prices stay below that.
-fn looks_like_phone(s: &str) -> bool {
-    let chars: Vec<char> = s.chars().collect();
-    let (mut plain, mut grouped) = (0, 0);
-    for (i, &c) in chars.iter().enumerate() {
-        if c.is_ascii_digit() {
-            plain += 1;
-            grouped += 1;
-        } else {
-            plain = 0;
-            let joins_digits = (c == ' ' || c == '-')
-                && i > 0
-                && chars[i - 1].is_ascii_digit()
-                && chars.get(i + 1).is_some_and(char::is_ascii_digit);
-            if !joins_digits {
-                grouped = 0;
-            }
-        }
-        if plain >= 7 || grouped >= 9 {
-            return true;
-        }
-    }
-    false
 }
 
 fn contains_phrase(hay: &str, phrase: &str) -> bool {
@@ -475,7 +469,7 @@ fn kind_wants_after(kind: &str) -> bool {
 }
 
 /// The topics to search around, most specific first.
-fn topics(profile: &Profile) -> Vec<String> {
+pub(crate) fn topics(profile: &Profile) -> Vec<String> {
     let mut t: Vec<String> = Vec::new();
     let candidates = std::iter::once(profile.industry.clone())
         .chain(profile.skills.iter().cloned())
@@ -487,7 +481,8 @@ fn topics(profile: &Profile) -> Vec<String> {
             t.push(s);
         }
     }
-    if t.is_empty() {
+    // A person's own line may hold the name of what they are building, which no search may use.
+    if t.is_empty() && profile.kind.is_business() {
         const STOP: &[&str] = &[
             "a", "an", "the", "and", "or", "of", "in", "at", "for", "with", "to", "our", "we",
             "on", "from", "by",
@@ -506,7 +501,7 @@ fn topics(profile: &Profile) -> Vec<String> {
 }
 
 /// The business's city and country, from "City, Country" free text.
-fn places(profile: &Profile) -> (String, String) {
+pub(crate) fn places(profile: &Profile) -> (String, String) {
     let parts: Vec<&str> = profile
         .location
         .split(',')
@@ -520,8 +515,13 @@ fn places(profile: &Profile) -> (String, String) {
     }
 }
 
-/// A plan built without the model: focus areas × topics × places, with sensible operators.
+/// A plan built without the model.
 pub(crate) fn fallback(profile: &Profile, today: &str, n: usize) -> Vec<Query> {
+    (voice(profile.kind).fallback)(profile, today, n)
+}
+
+/// Focus areas × topics × places, with sensible operators.
+pub(crate) fn business_fallback(profile: &Profile, today: &str, n: usize) -> Vec<Query> {
     let kinds: Vec<String> = if profile.seeking.is_empty() {
         default_kinds(&profile.stage)
             .iter()
@@ -664,6 +664,43 @@ mod tests {
         assert_eq!(qs.last().unwrap().category, "visibility");
         assert_eq!(parse(&v, &business(), "2026-11-26", 2).len(), 2, "capped");
         assert!(parse(&json!({"nope": 1}), &business(), "2026-11-26", 5).is_empty());
+    }
+
+    #[test]
+    fn a_persons_plan_takes_its_share_from_each_list() {
+        let person = Profile {
+            kind: model::Audience::Individual,
+            ..Default::default()
+        };
+        let list = |name: &str, n: usize| -> Vec<Value> {
+            (0..n)
+                .map(|i| json!({"q": format!("{name} programme {i}"), "category": "programmes"}))
+                .collect()
+        };
+        let count = |v: &Value, n: usize| {
+            let qs = parse(v, &person, "2026-12-22", n);
+            ["name", "place", "field"].map(|l| qs.iter().filter(|q| q.q.starts_with(l)).count())
+        };
+        let full = json!({"by_name": list("name", 9), "by_place": list("place", 5), "queries": list("field", 9)});
+        assert_eq!(count(&full, 14), [4, 3, 7]);
+        assert_eq!(count(&full, 8), [4, 3, 1], "the second round");
+        // Too few in one list: the others make up for it.
+        let short = json!({"by_name": list("name", 9), "queries": list("field", 6)});
+        assert_eq!(count(&short, 14), [8, 0, 6]);
+        assert_eq!(
+            count(&json!({"queries": list("field", 14)}), 14),
+            [0, 0, 14]
+        );
+        // A business is asked for one list, and only that one is read.
+        assert!(
+            parse(
+                &json!({"by_name": list("name", 4)}),
+                &business(),
+                "2026-12-22",
+                14
+            )
+            .is_empty()
+        );
     }
 
     #[test]

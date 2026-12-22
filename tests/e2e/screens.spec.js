@@ -23,6 +23,25 @@ const SCREENS = {
 for (const tab of ['competitors', 'trends', 'regulation', 'news']) {
   SCREENS[`tab-${tab}`] = async (page) => { await seed(page, 'dashboard'); await page.goto(`/?tab=${tab}`); await page.waitForSelector('.intel-head'); await page.waitForTimeout(600); await toSheet(page); };
 }
+// A person's: Kagiso, who builds something, or Saroj, who doesn't.
+const as = (page, persona, state, extra) => seed(page, state, { kind: 'individual', persona, ...extra });
+Object.assign(SCREENS, {
+  'me-signup': async (page) => { await page.goto('/signup/me'); await page.waitForSelector('.auth-form'); },
+  'me-research': async (page) => { await as(page, 'founder', 'researching'); await page.goto('/'); await page.waitForSelector('.feed li'); await page.waitForTimeout(700); },
+  'me-review': async (page) => { await as(page, 'founder', 'review'); await page.goto('/'); await page.waitForSelector('.research-note'); },
+  'me-review-failed': async (page) => { await as(page, 'retired', 'review_failed'); await page.goto('/'); await page.waitForSelector('.pf-form'); },
+  'me-loading': async (page) => { await as(page, 'retired', 'loading'); await page.goto('/'); await page.waitForSelector('.feed li'); await page.waitForTimeout(900); },
+  'me-dashboard': async (page) => { await as(page, 'founder', 'dashboard'); await page.goto('/'); await page.waitForSelector('.card'); await page.waitForTimeout(1200); },
+  'me-finds': async (page) => { await as(page, 'retired', 'dashboard'); await page.goto('/'); await page.waitForSelector('.card'); await page.waitForTimeout(900); await toSheet(page); },
+  'me-few': async (page) => { await as(page, 'retired', 'thin'); await page.goto('/'); await page.waitForSelector('.card'); await page.waitForTimeout(900); await toSheet(page); },
+  'me-empty': async (page) => { await as(page, 'founder', 'empty'); await page.goto('/'); await page.waitForSelector('.state'); await toSheet(page); },
+  'me-failed': async (page) => { await as(page, 'founder', 'failed'); await page.goto('/'); await page.waitForSelector('.state'); await toSheet(page); },
+  'me-settings': async (page) => { await as(page, 'founder', 'dashboard'); await page.goto('/settings'); await page.waitForSelector('dialog.drawer .set-section'); },
+  'me-groups': async (page) => { await as(page, 'retired', 'dashboard'); await page.goto('/'); await page.getByRole('button', { name: 'Choose which apply to you' }).click(); await page.waitForTimeout(600); },
+});
+for (const [tab, persona] of [['people', 'founder'], ['claims', 'founder'], ['dates', 'retired']]) {
+  SCREENS[`me-tab-${tab}`] = async (page) => { await as(page, persona, 'dashboard'); await page.goto(`/?tab=${tab}`); await page.waitForSelector('.intel-head'); await page.waitForTimeout(600); await toSheet(page); };
+}
 
 for (const [size, viewport] of Object.entries(SIZES)) {
   test.describe(`screens at ${size}`, () => {

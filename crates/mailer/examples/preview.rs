@@ -22,6 +22,7 @@ fn main() {
         outbox_dir: dir.clone(),
         public_url: "https://prospect.example.org".into(),
         app_name: "Prospect".into(),
+        digests: true,
     };
     let m = Mailer::new(cfg.clone());
     let items = vec![

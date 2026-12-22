@@ -2,7 +2,7 @@
 //! Shared by every stage so the model always sees the business the same way.
 
 use model::text::truncate;
-use model::{ContextItem, Intel, OPPORTUNITY_TYPES, Profile, REACH, STAGES, Steering};
+use model::{ContextItem, Intel, Profile, REACH, STAGES, Steering};
 
 pub(crate) fn stage_label(id: &str) -> &'static str {
     STAGES
@@ -40,21 +40,31 @@ pub(crate) fn category_noun(id: &str) -> &'static str {
         "visibility" => "events and awards",
         "talent" => "talent programmes",
         "operations" => "suppliers",
+        "backing" => "grants and backers",
+        "programmes" => "programmes",
+        "tools" => "free tools",
+        "customers" => "new customers",
+        "work" => "jobs and side work",
+        "study" => "bursaries and courses",
+        "claims" => "money to claim",
+        "home" => "help at home",
+        "health" => "health services",
+        "community" => "community programmes",
         _ => "other leads",
     }
 }
 
 /// The focus areas, one per line, for the model.
 pub(crate) fn categories_block() -> String {
-    OPPORTUNITY_TYPES
-        .iter()
-        .map(|t| format!("- {}: {} ({})", t.id, t.label, t.hint))
-        .collect::<Vec<_>>()
-        .join("\n")
+    model::Audience::Business.types_block()
 }
 
-/// The language the cards should be written in.
+/// The language the cards should be written in. English for a person: the rules that take out what
+/// would tell them something private about themselves (`safety::without_echo`) read English.
 pub(crate) fn output_language(p: &Profile) -> String {
+    if !p.kind.is_business() {
+        return "English".into();
+    }
     let english = |l: &str| l.to_ascii_lowercase().starts_with("en");
     match p.languages.first() {
         None => "English".into(),
@@ -350,8 +360,9 @@ pub(crate) fn steering_block(s: &Steering) -> String {
     out.join("\n")
 }
 
-/// "grants, sales leads and partners" from the categories with the most queries.
-pub(crate) fn category_phrase(categories: &[String]) -> String {
+/// "grants, sales leads and partners" from the categories with the most queries. `finds` is what a
+/// search brings in, for the rest.
+pub(crate) fn category_phrase(categories: &[String], finds: &str) -> String {
     let mut counts: Vec<(&str, usize, usize)> = Vec::new();
     for (i, c) in categories.iter().enumerate() {
         match counts.iter_mut().find(|(id, _, _)| *id == c.as_str()) {
@@ -360,10 +371,14 @@ pub(crate) fn category_phrase(categories: &[String]) -> String {
         }
     }
     counts.sort_by(|a, b| b.1.cmp(&a.1).then(a.2.cmp(&b.2)));
-    let nouns: Vec<&str> = counts.iter().map(|(id, _, _)| category_noun(id)).collect();
+    let noun = |id: &str| match id {
+        "other" => format!("other {finds}"),
+        id => category_noun(id).to_string(),
+    };
+    let nouns: Vec<String> = counts.iter().map(|(id, _, _)| noun(id)).collect();
     match nouns.len() {
         0 => "the web".into(),
-        1 => nouns[0].into(),
+        1 => nouns[0].clone(),
         2 => format!("{} and {}", nouns[0], nouns[1]),
         3 => format!("{}, {} and {}", nouns[0], nouns[1], nouns[2]),
         _ => format!("{}, {}, {} and more", nouns[0], nouns[1], nouns[2]),
@@ -431,11 +446,15 @@ mod tests {
             disliked: vec!["B".into()],
         };
         assert!(steering_block(&s).contains("- more public tenders"));
-        let c = |v: &[&str]| category_phrase(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        let c = |v: &[&str]| {
+            let ids: Vec<String> = v.iter().map(|s| s.to_string()).collect();
+            category_phrase(&ids, "pages")
+        };
         assert_eq!(
             c(&["funding", "sales", "funding", "partners"]),
             "grants and incentives, sales leads and partners"
         );
+        assert_eq!(c(&["claims", "other"]), "money to claim and other pages");
         assert_eq!(c(&[]), "the web");
         assert_eq!(
             output_language(&Profile {

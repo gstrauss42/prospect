@@ -33,7 +33,8 @@ Control endpoints for tests:
     POST /_fail {"prefix": "/v1/tools/search", "status": 429, "times": 2, "delay": 0}
                                         -> the next `times` requests under `prefix` fail with
                                            `status` (status 0 = drop the connection; delay in
-                                           seconds = answer slowly, for timeout tests)
+                                           seconds = answer slowly, for timeout tests). "stage"
+                                           and "holds" (a text in the body) narrow it down
     GET  /_mail                         -> messages the Mailgun mock received
     GET  /_violations                   -> write attempts against connector data APIs (must be [])
 """
@@ -74,7 +75,7 @@ ROUTES = [
 
 LOCK = threading.Lock()
 LOG = []
-FAILURES = []  # dicts: prefix, status, times, delay
+FAILURES = []  # dicts: prefix, status, times, delay, stage (None = any), holds
 
 
 def reset():
@@ -87,10 +88,10 @@ def reset():
             module.reset()
 
 
-def take_failure(path):
+def take_failure(path, stage, body):
     with LOCK:
         for f in FAILURES:
-            if path.startswith(f["prefix"]) and f["times"] > 0:
+            if path.startswith(f["prefix"]) and f["times"] > 0 and f["stage"] in (None, stage) and f["holds"] in body:
                 f["times"] -= 1
                 return dict(f)
     return None
@@ -126,10 +127,10 @@ class Handler(BaseHTTPRequestHandler):
         req = self._request()
         if req.path.startswith("/_"):
             return self._send(self._control(req))
-        entry = {"method": req.method, "path": req.path, "stage": req.headers.get("x-opp-stage", ""), "body": req.body.decode("utf-8", "replace")[:20000], "at": time.time()}
+        entry = {"method": req.method, "path": req.path, "stage": req.headers.get("x-opp-stage", ""), "body": req.body.decode("utf-8", "replace")[:400000], "at": time.time()}
         with LOCK:
             LOG.append(entry)
-        failure = take_failure(req.path)
+        failure = take_failure(req.path, entry["stage"], entry["body"])
         if failure:
             if failure.get("delay"):
                 time.sleep(float(failure["delay"]))
@@ -164,7 +165,7 @@ class Handler(BaseHTTPRequestHandler):
             return json_response({"ok": True})
         if req.path == "/_fail" and req.method == "POST":
             spec = req.json() or {}
-            f = {"prefix": spec.get("prefix", "/"), "status": int(spec.get("status", 500)), "times": int(spec.get("times", 1)), "delay": float(spec.get("delay", 0))}
+            f = {"prefix": spec.get("prefix", "/"), "status": int(spec.get("status", 500)), "times": int(spec.get("times", 1)), "delay": float(spec.get("delay", 0)), "stage": spec.get("stage"), "holds": spec.get("holds", "")}
             with LOCK:
                 FAILURES.append(f)
             return json_response({"ok": True, "failure": f})

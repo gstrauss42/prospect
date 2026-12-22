@@ -127,6 +127,7 @@ fn live_config(bases: Vec<String>) -> Config {
         outbox_dir: std::env::temp_dir().join("opportunity-mailer-unused"),
         public_url: "https://prospect.example.org".into(),
         app_name: "Prospect".into(),
+        digests: true,
     }
 }
 
@@ -137,7 +138,27 @@ fn simple_email() -> Email {
         text: "Hi Jane".into(),
         html: "<p>Hi Jane</p>".into(),
         tag: "welcome".into(),
+        private: false,
     }
+}
+
+#[test]
+fn an_email_to_a_person_is_not_tracked() {
+    let tracking = |private: bool| {
+        let (base, rx) = serve(vec![(200, QUEUED)]);
+        let email = Email {
+            private,
+            ..simple_email()
+        };
+        Mailer::new(live_config(vec![base])).send(&email).unwrap();
+        rx.recv().unwrap().field("o:tracking")
+    };
+    assert_eq!(tracking(true).as_deref(), Some("no"));
+    assert_eq!(
+        tracking(false),
+        None,
+        "a business's emails go out as before"
+    );
 }
 
 #[test]
@@ -383,6 +404,7 @@ fn outbox_config(dir: &Path) -> Config {
         outbox_dir: dir.to_path_buf(),
         public_url: "https://prospect.example.org".into(),
         app_name: "Prospect".into(),
+        digests: true,
     }
 }
 

@@ -1,0 +1,19 @@
+{
+  "about": "Saroj, 66, a retired maths teacher in Pietermaritzburg looking for help with her grandson's fees (everyday persona).",
+  "person": {
+    "first_name": "Saroj",
+    "email": "saroj@mail.example",
+    "about": "I taught maths for thirty years and I'm retired. Looking for help paying for my grandson's first year at varsity."
+  },
+  "profile": {
+    "kind": "individual",
+    "headline": "Retired maths teacher who still tutors",
+    "stage": "retired",
+    "location": "Pietermaritzburg, South Africa",
+    "reach": "national",
+    "seeking": ["claims", "study", "health", "home", "community"],
+    "interests": ["gardening", "choir"],
+    "skills": ["maths teaching"],
+    "goals": "I taught maths for thirty years and I'm retired. Looking for help paying for my grandson's first year at varsity."
+  }
+}

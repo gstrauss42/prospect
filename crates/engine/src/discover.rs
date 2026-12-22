@@ -12,8 +12,10 @@ use crate::evaluate::{self, Open, Pick};
 use crate::plan::{self, Query};
 use crate::shortlist::{self, Hit};
 use crate::util::{Reporter, parallel_map, public_ip, title_key};
+use crate::voice::voice;
 use crate::{
-    Ctx, DiscoverInput, DiscoverOutput, DiscoverStats, Error, Limits, context, prompt, verify,
+    Ctx, DiscoverInput, DiscoverOutput, DiscoverStats, Error, Limits, context, person, prompt,
+    verify,
 };
 
 /// Searches run at once.
@@ -22,9 +24,7 @@ const SEARCH_PARALLEL: usize = 8;
 /// Picks asked of the review beyond `max_results`, to allow for those dropped on verification.
 const SPARE_PICKS: usize = 6;
 
-/// A second, broader search wave runs when the first pass picks fewer than this.
-const SECOND_WAVE_BELOW: usize = 6;
-/// Queries in the second wave.
+/// Queries in the second wave, which runs when the first pass picks fewer than `Voice::wider_below`.
 const SECOND_WAVE_QUERIES: usize = 8;
 /// New candidates the second wave may add for review.
 const SECOND_WAVE_CANDIDATES: usize = 40;
@@ -47,7 +47,16 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
     if profile.is_empty() {
         return Err(Error::EmptyProfile);
     }
-    let limits = clamp_limits(&input.limits);
+    let voice = voice(profile.kind);
+    let mut limits = clamp_limits(&input.limits);
+    limits.results_per_query = (limits.results_per_query * voice.depth).min(50);
+    let (mut steering, guard) = input.guard.steering(&input.steering);
+    // The title of a find they were shown because of a group would say what they ticked.
+    let hidden = |k: &KnownOpportunity| input.hidden.iter().any(|(key, _)| *key == k.key);
+    let named = |title: &String| !input.hidden.iter().any(|(_, t)| t == title);
+    steering.liked.retain(named);
+    steering.disliked.retain(named);
+    let private = |q: &Query| !guard.leaks(&q.q) && !guard.leaks(&q.about);
     let rep = Reporter::new(ctx);
     let mut stats = DiscoverStats::default();
 
@@ -57,15 +66,16 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
         "Reading your profile and planning where to look",
         3,
     );
-    let queries = match ctx.ai.chat_json_value(&plan::request(
+    let mut queries = match ctx.ai.chat_json_value(&plan::request(
         &ctx.today,
         &profile,
         &input.intel,
-        &input.steering,
+        &steering,
         limits.max_queries,
     )) {
         Ok(v) => {
             let mut q = plan::parse(&v, &profile, &ctx.today, limits.max_queries);
+            q.retain(private);
             if q.len() < limits.max_queries {
                 // A short plan (queries dropped by validation) is topped up from the
                 // deterministic one.
@@ -86,6 +96,12 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
             plan::fallback(&profile, &ctx.today, limits.max_queries)
         }
     };
+    queries.retain(private);
+    let (groups, group): (Vec<&'static str>, Vec<Query>) =
+        (voice.group)(&profile, &ctx.today).into_iter().unzip();
+    queries.truncate(limits.max_queries.saturating_sub(group.len()));
+    let planned = queries.len();
+    queries.extend(group);
     ctx.check_cancel()?;
     stats.queries = queries.len();
     let cats: Vec<String> = queries.iter().map(|q| q.category.clone()).collect();
@@ -94,22 +110,28 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
         format!(
             "Planning {} searches across {}",
             queries.len(),
-            prompt::category_phrase(&cats)
+            prompt::category_phrase(&cats, voice.finds)
         ),
         10,
     );
 
     // 2. Search.
-    let (hits, failed) = search_all(ctx, &rep, &queries, &limits, (12, 45))?;
+    let (mut hits, failed) = search_all(ctx, &rep, &queries, &limits, SEARCH_PARALLEL, (12, 45))?;
     stats.failed_searches = failed;
     ctx.check_cancel()?;
     stats.results = hits.len();
+    stats.trapped = (voice.screen)(&profile, &mut hits);
+    let asked: HashSet<String> = hits
+        .iter()
+        .filter(|h| h.query < planned)
+        .filter_map(|h| model::links::normalize_url(&h.result.url))
+        .collect();
 
     // 3. Shortlist.
     let known: Vec<KnownOpportunity> = input
         .known
         .iter()
-        .filter(|k| k.status == "active" || k.status == "saved")
+        .filter(|k| (k.status == "active" || k.status == "saved") && !hidden(k))
         .take(60)
         .cloned()
         .collect();
@@ -119,7 +141,8 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
         .filter(|k| k.status == "dismissed")
         .map(|k| k.key.clone())
         .collect();
-    let short = shortlist::shortlist(
+    let short = shortlist::shortlist_by(
+        voice.score,
         hits,
         &queries,
         &known,
@@ -128,8 +151,10 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
         limits.max_candidates,
     );
     stats.candidates = short.candidates.len();
+    let finds = voice.finds;
     if short.candidates.is_empty() {
-        rep.report("reviewing", "No promising leads turned up this time", 95);
+        let line = format!("No promising {finds} turned up this time");
+        rep.report("reviewing", line, 95);
         stats.elapsed_ms = started.elapsed().as_millis() as u64;
         return Ok(DiscoverOutput {
             opportunities: Vec::new(),
@@ -139,12 +164,12 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
     }
     let found = if short.unique > short.candidates.len() {
         format!(
-            "Found {} leads, reviewing the best {}",
+            "Found {} {finds}, reviewing the best {}",
             short.unique,
             short.candidates.len()
         )
     } else {
-        format!("Found {} leads, reviewing them all", short.unique)
+        format!("Found {} {finds}, reviewing them all", short.unique)
     };
     rep.report("reviewing", found, 48);
 
@@ -153,23 +178,76 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
     let scope = evaluate::Scope {
         profile: &profile,
         intel: &input.intel,
-        steering: &input.steering,
+        steering: &steering,
         known: &known,
         context: &input.context,
     };
     let mut cands = short.candidates;
-    let all: Vec<usize> = (0..cands.len()).collect();
-    let eval = evaluate::evaluate(ctx, &rep, &scope, &cands, &all, max_picks)?;
+    // What only a group's search found is reviewed apart, without the person's own words: a page
+    // of women's grants beside a profile would say what they ticked.
+    let quiet = person::quiet(&profile);
+    let (none, silent) = (model::Intel::default(), model::Steering::default());
+    let theirs = |key: &str| asked.contains(key) || known.iter().any(|k| k.key == key);
+    let grouped = |c: &shortlist::Candidate| c.query >= planned && !theirs(&c.key);
+    let (group, all): (Vec<usize>, Vec<usize>) =
+        (0..cands.len()).partition(|&i| grouped(&cands[i]));
+    let parts = [
+        evaluate::Part {
+            scope,
+            members: all,
+        },
+        evaluate::Part {
+            scope: evaluate::Scope {
+                profile: &quiet,
+                intel: &none,
+                steering: &silent,
+                known: &[],
+                context: &[],
+            },
+            members: group,
+        },
+    ];
+    let eval = evaluate::evaluate(ctx, &rep, &cands, &parts, max_picks)?;
+    let [
+        evaluate::Part { scope, .. },
+        evaluate::Part { members: group, .. },
+    ] = parts;
     stats.failed_reviews = eval.failed_batches;
     let mut picks = eval.picks;
+    for p in picks.iter_mut().filter(|p| group.contains(&p.cand)) {
+        p.opp.why = String::new();
+    }
+    let ticks = profile.facts.as_ref();
+    (voice.settle)(&mut picks, ticks, &mut stats);
+    // Whoever opens a page for us learns that someone here wanted it. So a find that only a special
+    // tick keeps is never opened, and doesn't count when we decide whether to search again: what
+    // goes out is the same with and without those ticks.
+    let plain = ticks.map(model::Facts::without_special);
+    let unopened = |p: &evaluate::Pick| {
+        !matches!(
+            p.opp.only_for.fit(plain.as_ref()),
+            model::life::Fit::Open | model::life::Fit::Yours
+        )
+    };
     let mut stale = eval.stale;
-    rep.report("reviewing", picked_message(picks.len()), 72);
+    rep.report("reviewing", (voice.picked)(picks.len()), 72);
     ctx.check_cancel()?;
 
     // 4b. One broader, bounded second wave when the first pass is thin.
-    if picks.len() < SECOND_WAVE_BELOW {
+    if picks.iter().filter(|p| !unopened(p)).count() < voice.wider_below {
         let more = second_wave(
-            ctx, &rep, &profile, input, &queries, &cands, &known, &dismissed, &limits, &mut stats,
+            ctx,
+            &rep,
+            &profile,
+            input,
+            &steering,
+            &private,
+            &queries[..planned], // a group's searches are never named beside the profile
+            &cands,
+            &known,
+            &dismissed,
+            &limits,
+            &mut stats,
         )?;
         if !more.is_empty() {
             let start = cands.len();
@@ -178,13 +256,15 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
             stats.candidates += members.len();
             rep.report(
                 "reviewing",
-                format!("Reviewing {} more leads", members.len()),
+                format!("Reviewing {} more {finds}", members.len()),
                 79,
             );
-            match evaluate::evaluate(ctx, &rep, &scope, &cands, &members, max_picks) {
+            let part = evaluate::Part { scope, members };
+            match evaluate::evaluate(ctx, &rep, &cands, &[part], max_picks) {
                 Ok(e2) => {
                     picks.extend(e2.picks);
                     picks = evaluate::merge(picks, max_picks);
+                    (voice.settle)(&mut picks, ticks, &mut stats);
                     for s in e2.stale {
                         if !stale.contains(&s) {
                             stale.push(s);
@@ -194,21 +274,32 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
                 Err(Error::Ai(e)) if !e.is_account_problem() => stats.failed_reviews += 1,
                 Err(e) => return Err(e),
             }
-            rep.report("reviewing", picked_message(picks.len()), 80);
+            rep.report("reviewing", (voice.picked)(picks.len()), 80);
             ctx.check_cancel()?;
         }
     }
     stats.selected = picks.len();
 
     // 5. Verify.
+    let (held, open): (Vec<_>, Vec<_>) = picks.into_iter().partition(unopened);
+    picks = open;
+    picks.sort_by_key(|p| !(voice.read_first)(p));
     verify::verify(
         ctx,
         &rep,
         &profile,
         &mut picks,
-        limits.verify_top,
+        &group,
+        limits.verify_top + voice.more_pages,
         &mut stats,
     )?;
+    let group_of = |cand: usize| {
+        let found = group.contains(&cand).then(|| cands[cand].query - planned)?;
+        groups.get(found).copied()
+    };
+    (voice.finish)(&mut picks, &group_of);
+    picks.extend(held);
+    (voice.settle)(&mut picks, ticks, &mut stats);
 
     // 6. Internal opportunities from the team's own tools.
     let mut internal: Vec<Opportunity> = Vec::new();
@@ -238,11 +329,7 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
         opportunities.sort_by_key(|o| std::cmp::Reverse(o.score));
         opportunities.truncate(limits.max_results);
     }
-    let ready = match opportunities.len() {
-        0 => "Nothing good enough this time; we'll keep looking".to_string(),
-        1 => "1 opportunity ready".to_string(),
-        n => format!("{n} opportunities ready"),
-    };
+    let ready = (voice.ready)(opportunities.len());
     rep.report("verifying", ready, 96);
     stats.elapsed_ms = started.elapsed().as_millis() as u64;
     Ok(DiscoverOutput {
@@ -252,11 +339,19 @@ pub(crate) fn run(ctx: &Ctx, input: &DiscoverInput) -> Result<DiscoverOutput, Er
     })
 }
 
-fn picked_message(n: usize) -> String {
+pub(crate) fn picked_message(n: usize) -> String {
     match n {
         0 => "None of the leads were open and right for you".into(),
         1 => "Picked 1 opportunity worth your time".into(),
         n => format!("Picked {n} opportunities worth your time"),
+    }
+}
+
+pub(crate) fn ready_message(n: usize) -> String {
+    match n {
+        0 => "Nothing good enough this time; we'll keep looking".into(),
+        1 => "1 opportunity ready".into(),
+        n => format!("{n} opportunities ready"),
     }
 }
 
@@ -269,6 +364,8 @@ fn second_wave(
     rep: &Reporter,
     profile: &model::Profile,
     input: &DiscoverInput,
+    steering: &model::Steering,
+    private: &dyn Fn(&Query) -> bool,
     tried: &[Query],
     seen: &[shortlist::Candidate],
     known: &[KnownOpportunity],
@@ -276,16 +373,13 @@ fn second_wave(
     limits: &Limits,
     stats: &mut DiscoverStats,
 ) -> Result<Vec<shortlist::Candidate>, Error> {
-    rep.report(
-        "searching",
-        "Too few strong leads yet, so searching wider",
-        73,
-    );
+    let voice = voice(profile.kind);
+    rep.report("searching", voice.wider, 73);
     let req = plan::request_more(
         &ctx.today,
         profile,
         &input.intel,
-        &input.steering,
+        steering,
         tried,
         SECOND_WAVE_QUERIES,
     );
@@ -293,6 +387,7 @@ fn second_wave(
         Ok(v) => plan::parse(&v, profile, &ctx.today, SECOND_WAVE_QUERIES)
             .into_iter()
             .filter(|q| !tried.iter().any(|t| t.q.eq_ignore_ascii_case(&q.q)))
+            .filter(private)
             .collect(),
         Err(e) if e.is_account_problem() => return Err(Error::Ai(e)),
         Err(_) => Vec::new(),
@@ -302,7 +397,7 @@ fn second_wave(
         return Ok(Vec::new());
     }
     stats.second_wave_queries = queries.len();
-    let hits = match search_all(ctx, rep, &queries, limits, (74, 78)) {
+    let mut hits = match search_all(ctx, rep, &queries, limits, SEARCH_PARALLEL, (74, 78)) {
         Ok((hits, failed)) => {
             stats.failed_searches += failed;
             hits
@@ -311,9 +406,11 @@ fn second_wave(
         Err(e) => return Err(e),
     };
     stats.results += hits.len();
+    stats.trapped += (voice.screen)(profile, &mut hits);
     let mut exclude: HashSet<String> = dismissed.clone();
     exclude.extend(seen.iter().map(|c| c.key.clone()));
-    let short = shortlist::shortlist(
+    let short = shortlist::shortlist_by(
+        voice.score,
         hits,
         &queries,
         known,
@@ -324,21 +421,22 @@ fn second_wave(
     Ok(short.candidates)
 }
 
-/// Run every query (≤ 8 at once), reporting progress within `range`. Failed queries are skipped
-/// (their count is returned); an account problem stops everything; if every query fails, so does
-/// the run.
-fn search_all(
+/// Run every query (≤ `at_once` side by side), reporting progress within `range`. Failed queries
+/// are skipped (their count is returned); an account problem stops everything; if every query
+/// fails, so does the run.
+pub(crate) fn search_all(
     ctx: &Ctx,
     rep: &Reporter,
     queries: &[Query],
     limits: &Limits,
+    at_once: usize,
     range: (u8, u8),
 ) -> Result<(Vec<Hit>, usize), Error> {
     let abort = AtomicBool::new(false);
     let started = AtomicUsize::new(0);
     let total = queries.len().max(1);
     let localization = ctx.localization.as_deref().and_then(public_ip);
-    let outcomes = parallel_map(queries, SEARCH_PARALLEL, &abort, |_, q| {
+    let outcomes = parallel_map(queries, at_once, &abort, |_, q| {
         if ctx.cancel.load(Ordering::Relaxed) {
             return None;
         }
@@ -450,6 +548,7 @@ mod tests {
                 ..Default::default()
             },
             open,
+            risky: false,
         }
     }
 

@@ -11,14 +11,15 @@ use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use deepseek::{ChatRequest, Thinking};
-use model::{KnownOpportunity, Opportunity, Profile, Steering};
+use model::{Audience, KnownOpportunity, OnlyFor, Opportunity, Profile, Steering};
 use serde_json::Value;
 
-use crate::shortlist::Candidate;
+use crate::shortlist::{Candidate, date_lines, rule_lines, with_dates};
 use crate::util::{
     Reporter, array, clip, excerpt, list, number, parse_number, text, text_any, title_key,
     with_heartbeat,
 };
+use crate::voice::voice;
 use crate::{Ctx, Error, prompt};
 
 /// Candidates per review call. Smaller batches come back sooner; all batches run in parallel.
@@ -29,6 +30,9 @@ pub(crate) const MIN_SCORE: u8 = 45;
 
 /// Characters of each candidate's search summary shown to the model.
 const SUMMARY_CHARS: usize = 650;
+
+/// Characters of a sentence about who may apply, shown beside it.
+const RULE_CHARS: usize = 220;
 
 /// Words near which closing dates and status usually appear.
 pub(crate) const DATE_WORDS: &[&str] = &[
@@ -51,6 +55,14 @@ pub(crate) const DATE_WORDS: &[&str] = &[
     "prazo",
 ];
 
+/// Shown one after another while a business's leads are reviewed.
+pub(crate) const REVIEWING: [&str; 4] = [
+    "Checking each lead's dates against today",
+    "Weighing how well each one fits the business",
+    "Setting aside expired calls, listicles and duplicates",
+    "Writing why each one matters for the business",
+];
+
 /// How sure the review was that it's open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Open {
@@ -65,6 +77,8 @@ pub(crate) struct Pick {
     pub cand: usize,
     pub opp: Opportunity,
     pub open: Open,
+    /// For a person: it wants money first, or has no proper way to apply (`person::is_risky`).
+    pub risky: bool,
 }
 
 #[derive(Debug, Default)]
@@ -75,7 +89,7 @@ pub(crate) struct Evaluation {
     pub failed_batches: usize,
 }
 
-const SYSTEM: &str = r#"You are a sharp business-development analyst. You read numbered web search results and choose the genuine, current, actionable opportunities for one business, then write each one up for its team. Reply in json.
+pub(crate) const SYSTEM: &str = r#"You are a sharp business-development analyst. You read numbered web search results and choose the genuine, current, actionable opportunities for one business, then write each one up for its team. Reply in json.
 
 Keep a candidate only if ALL of these hold:
 1. It is a specific opportunity the business can act on: a tender, RFP, RFQ or supplier call; a buyer's brief or a buying signal from a likely customer (an expansion, a new site, a funded project) in a segment it serves; a grant, incentive, rebate or public programme it could apply to; a new rule or deadline that creates demand for what it sells or requires it to act; a market opening against its competitors or in a new region; a partner, reseller, integration or marketplace programme; a trade show, expo or awards call with applications open; a talent or skills programme for its industry; a supplier or cost-saving programme. A programme's official page counts when its next round is open or announced.
@@ -129,8 +143,14 @@ pub(crate) struct Scope<'a> {
     pub context: &'a [model::ContextItem],
 }
 
+/// Some of the candidates, and who they are reviewed for.
+pub(crate) struct Part<'a> {
+    pub scope: Scope<'a>,
+    pub members: Vec<usize>,
+}
+
 /// The "Already on their page" lines, numbered K1…
-fn known_block(known: &[KnownOpportunity]) -> String {
+fn known_block(kind: Audience, known: &[KnownOpportunity]) -> String {
     if known.is_empty() {
         return "Already on their page: nothing yet.".into();
     }
@@ -147,7 +167,7 @@ fn known_block(known: &[KnownOpportunity]) -> String {
             model::text::truncate(&k.title, 110)
         );
         let mut extra: Vec<String> = Vec::new();
-        if model::is_opportunity_type(&k.category) {
+        if kind.is_type(&k.category) {
             extra.push(k.category.clone());
         }
         if let Some(d) = k.deadline.as_deref().filter(|d| !d.is_empty()) {
@@ -162,8 +182,9 @@ fn known_block(known: &[KnownOpportunity]) -> String {
     out.join("\n")
 }
 
-/// One candidate as the model sees it.
-pub(crate) fn candidate_block(n: usize, c: &Candidate) -> String {
+/// One candidate as the model sees it, with up to `rules` sentences about who may apply that the cut
+/// would lose.
+pub(crate) fn candidate_block(n: usize, c: &Candidate, rules: usize) -> String {
     let mut head = format!(
         "#{n} [{}] {} | {} ({})",
         c.category, c.title, c.site_name, c.host
@@ -174,8 +195,15 @@ pub(crate) fn candidate_block(n: usize, c: &Candidate) -> String {
     if let Some(k) = c.known {
         head.push_str(&format!(" | already on their page as K{}", k + 1));
     }
-    let summary = excerpt(&model::text::squash(&c.summary), SUMMARY_CHARS, DATE_WORDS);
-    format!("{head}\n{}\n{summary}", c.url)
+    let cut = excerpt(&model::text::squash(&c.summary), SUMMARY_CHARS, DATE_WORDS);
+    let rules: String = rule_lines(&c.summary)
+        .iter()
+        .filter(|l| !cut.contains(*l))
+        .take(rules)
+        .map(|l| format!(" … {}", model::text::truncate(l, RULE_CHARS)))
+        .collect();
+    let text = with_dates(&cut, &date_lines(&c.summary));
+    format!("{head}\n{}\n{text}{rules}", c.url)
 }
 
 /// The review request for one batch (`members` are candidate indices).
@@ -193,15 +221,19 @@ pub(crate) fn request(
         known,
         context,
     } = *scope;
+    let v = voice(profile.kind);
     let system = format!(
-        "{}{}",
-        SYSTEM.replace("{language}", &prompt::output_language(profile)),
-        prompt::categories_block()
+        "{}{}{}",
+        crate::person::with_groups(v.evaluate)
+            .replace("{language}", &prompt::output_language(profile)),
+        profile.kind.types_block(),
+        (v.notes)(profile)
     );
     let mut user = format!(
-        "Today is {today}.\nPick at most {max_picks} opportunities from the {} candidates below.\n\nThe business:\n{}",
+        "Today is {today}.\nPick at most {max_picks} opportunities from the {} candidates below.\n\n{}:\n{}",
         members.len(),
-        prompt::profile_block(profile)
+        v.subject,
+        (v.describe)(profile)
     );
     let dossier = prompt::intel_block(intel);
     if !dossier.is_empty() {
@@ -219,11 +251,11 @@ pub(crate) fn request(
         user.push_str(&steer);
     }
     user.push_str("\n\n");
-    user.push_str(&known_block(known));
+    user.push_str(&known_block(profile.kind, known));
     user.push_str("\n\nCandidates:\n");
     for &i in members {
         user.push('\n');
-        user.push_str(&candidate_block(i + 1, &cands[i]));
+        user.push_str(&candidate_block(i + 1, &cands[i], v.rules));
         user.push('\n');
     }
     ChatRequest::new("evaluate", system, user)
@@ -232,8 +264,21 @@ pub(crate) fn request(
         .max_tokens(16_000)
 }
 
-/// Validated picks and stale keys from one batch's reply.
+/// [`parse_for`] a business.
+#[cfg(test)]
 pub(crate) fn parse(
+    v: &Value,
+    cands: &[Candidate],
+    members: &[usize],
+    known: &[KnownOpportunity],
+    today: &str,
+) -> (Vec<Pick>, Vec<String>) {
+    parse_for(Audience::Business, v, cands, members, known, today)
+}
+
+/// Validated picks and stale keys from one batch's reply.
+pub(crate) fn parse_for(
+    kind: Audience,
     v: &Value,
     cands: &[Candidate],
     members: &[usize],
@@ -257,7 +302,7 @@ pub(crate) fn parse(
         if !allowed.contains(&idx) || !seen.insert(idx) {
             continue;
         }
-        if let Some(p) = pick_from(item, idx, &cands[idx], today) {
+        if let Some(p) = pick_from(kind, item, idx, &cands[idx], today) {
             picks.push(p);
         }
     }
@@ -278,7 +323,7 @@ pub(crate) fn parse(
     (picks, stale)
 }
 
-fn pick_from(item: &Value, idx: usize, c: &Candidate, today: &str) -> Option<Pick> {
+fn pick_from(kind: Audience, item: &Value, idx: usize, c: &Candidate, today: &str) -> Option<Pick> {
     let score = number(item, "score")
         .map(|s| s.round().clamp(0.0, 100.0) as u8)
         .unwrap_or(50);
@@ -287,12 +332,13 @@ fn pick_from(item: &Value, idx: usize, c: &Candidate, today: &str) -> Option<Pic
     }
     let category = {
         let raw = text(item, "category").to_ascii_lowercase();
-        if model::is_opportunity_type(&raw) {
+        if kind.is_type(&raw) {
             raw
         } else {
             c.category.clone()
         }
     };
+    let risky = !kind.is_business() && crate::person::is_risky(item, &category);
     let deadline_raw = text(item, "deadline");
     let deadline = model::date::ymd_prefix(&deadline_raw);
     if let (Some(d), Some(t)) = (
@@ -322,6 +368,12 @@ fn pick_from(item: &Value, idx: usize, c: &Candidate, today: &str) -> Option<Pic
     ))
     .filter(|t| !t.is_empty())
     .unwrap_or_else(|| c.site_name.clone());
+    let only_for = if kind.is_business() {
+        OnlyFor::default()
+    } else {
+        let page = format!("{} {}", c.title, c.summary);
+        crate::person::limits(OnlyFor::from_json(&item["only_for"]), &category, &page)
+    };
     let opp = Opportunity {
         url: c.url.clone(),
         title,
@@ -339,12 +391,14 @@ fn pick_from(item: &Value, idx: usize, c: &Candidate, today: &str) -> Option<Pic
         site_icon: c.site_icon.clone(),
         verified: false,
         source: String::new(),
+        only_for,
     }
     .sanitized(today)?;
     Some(Pick {
         cand: idx,
         opp,
         open,
+        risky,
     })
 }
 
@@ -372,33 +426,32 @@ pub(crate) fn batches(n: usize, size: usize) -> Vec<Vec<usize>> {
 pub(crate) fn evaluate(
     ctx: &Ctx,
     rep: &Reporter,
-    scope: &Scope,
     cands: &[Candidate],
-    members: &[usize],
+    parts: &[Part],
     max_picks: usize,
 ) -> Result<Evaluation, Error> {
-    if members.is_empty() {
+    let parts: Vec<&Part> = parts.iter().filter(|p| !p.members.is_empty()).collect();
+    let Some(first) = parts.first() else {
         return Ok(Evaluation::default());
-    }
-    let known = scope.known;
-    let groups: Vec<Vec<usize>> = batches(members.len(), BATCH)
-        .into_iter()
-        .map(|g| g.into_iter().map(|i| members[i]).collect())
+    };
+    let kind = first.scope.profile.kind;
+    let total: usize = parts.iter().map(|p| p.members.len()).sum();
+    let groups: Vec<(&Scope, Vec<usize>)> = parts
+        .iter()
+        .flat_map(|p| {
+            batches(p.members.len(), BATCH)
+                .into_iter()
+                .map(|g| (&p.scope, g.into_iter().map(|i| p.members[i]).collect()))
+        })
         .collect();
-    let per_batch = |len: usize| (max_picks * len).div_ceil(members.len().max(1)) + 3;
+    let per_batch = |len: usize| (max_picks * len).div_ceil(total.max(1)) + 3;
     let abort = AtomicBool::new(false);
-    let messages = [
-        "Checking each lead's dates against today",
-        "Weighing how well each one fits the business",
-        "Setting aside expired calls, listicles and duplicates",
-        "Writing why each one matters for the business",
-    ];
-    let replies = with_heartbeat(rep, "reviewing", 72, &messages, || {
+    let replies = with_heartbeat(rep, "reviewing", 72, voice(kind).reviewing, || {
         crate::util::parallel_map(
             &groups,
             groups.len(),
             &AtomicBool::new(false),
-            |_, members| {
+            |_, (scope, members)| {
                 if abort.load(Ordering::Relaxed) || ctx.cancel.load(Ordering::Relaxed) {
                     return Err(None);
                 }
@@ -416,10 +469,13 @@ pub(crate) fn evaluate(
     let mut out = Evaluation::default();
     let mut first_error: Option<deepseek::Error> = None;
     let mut all: Vec<Pick> = Vec::new();
-    for (members, reply) in groups.iter().zip(replies) {
+    // A group's results don't make up for losing the review of their own.
+    let own = batches(first.members.len(), BATCH).len();
+    let lost = !replies[..own].iter().any(|r| matches!(r, Some(Ok(_))));
+    for ((scope, members), reply) in groups.iter().zip(replies) {
         match reply {
             Some(Ok(v)) => {
-                let (picks, stale) = parse(&v, cands, members, known, &ctx.today);
+                let (picks, stale) = parse_for(kind, &v, cands, members, scope.known, &ctx.today);
                 all.extend(picks);
                 for s in stale {
                     if !out.stale.contains(&s) {
@@ -437,7 +493,7 @@ pub(crate) fn evaluate(
             _ => out.failed_batches += 1,
         }
     }
-    if out.failed_batches == groups.len() {
+    if lost {
         return Err(Error::Ai(first_error.unwrap_or_else(|| {
             deepseek::Error::InvalidResponse("the review step returned nothing".into())
         })));
@@ -464,11 +520,57 @@ mod tests {
             rerank: 2.0,
             authority: 2,
             hits: 1,
+            named: false,
             query: 0,
             category: cat.into(),
             known: None,
             score: 2.0,
         }
+    }
+
+    #[test]
+    fn a_closing_date_is_shown_however_deep_in_the_page_it_stands() {
+        let filler = "The fund supports new ideas from registered companies. ".repeat(16);
+        let how =
+            "Submission method: email the form to the office, with every paper on the checklist.";
+        let mut c = cand(1, "backing");
+        c.summary = format!(
+            "{filler}\n{how}\nSubmission of 2 copies is fine.\n{filler}\nClosing date for submission: 20 November 2026, 17:00\n{filler}"
+        );
+        let block = candidate_block(1, &c, 0);
+        let text = block.lines().nth(2).unwrap();
+        assert!(
+            text.starts_with("Closing date for submission: 20 November 2026, 17:00 … "),
+            "{text}"
+        );
+        assert!(text.contains("The fund supports new ideas"));
+        // Nothing is lost from a short page, so nothing is repeated.
+        c.summary = "A fund for new ideas.\nCloses 20 November 2026.".into();
+        let block = candidate_block(1, &c, 0);
+        assert!(
+            block.ends_with("\nA fund for new ideas. Closes 20 November 2026."),
+            "{block}"
+        );
+    }
+
+    #[test]
+    fn who_may_apply_is_shown_to_a_person_however_deep_in_the_page_it_stands() {
+        let filler = "The programme helps health ventures grow across Africa. ".repeat(20);
+        let mut c = cand(1, "programmes");
+        c.summary = format!(
+            "{filler}\n### Who should apply?\nWe want ventures with some revenue. Eligible companies have annual revenue of $300k and reach 100k people.\n{filler}"
+        );
+        assert!(!candidate_block(1, &c, 0).contains("$300k"));
+        // The one with a number first, and no heading.
+        let block = candidate_block(1, &c, 2);
+        assert!(
+            block.ends_with(" … Eligible companies have annual revenue of $300k and reach 100k people. … We want ventures with some revenue."),
+            "{block}"
+        );
+        assert!(!candidate_block(1, &c, 1).contains("some revenue"));
+        // What the extract shows already isn't repeated.
+        c.summary = "A fund. You must be registered.".into();
+        assert!(candidate_block(1, &c, 2).ends_with("\nA fund. You must be registered."));
     }
 
     #[test]

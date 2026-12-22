@@ -1,0 +1,722 @@
+{
+  "account": {
+    "user": {
+      "business_name": "Acme Cleaners",
+      "created_at": "(varies)",
+      "email": "golden@acme.example",
+      "id": "(varies)",
+      "onboarding": "ready",
+      "website": "https://acme.example"
+    }
+  },
+  "emails": [
+    "Subject: Welcome to Prospect, Acme Cleaning"
+  ],
+  "me, ready": {
+    "ai": {
+      "bedrock": null,
+      "model": "deepseek-flash",
+      "provider": "deepseek"
+    },
+    "intel": {
+      "competitors": [
+        "difference",
+        "name",
+        "overlap",
+        "source",
+        "summary",
+        "website"
+      ],
+      "confidence": 0.800000011920929,
+      "news": [
+        "source",
+        "summary",
+        "title"
+      ],
+      "offerings": [
+        {
+          "audience": "Office parks",
+          "description": "Daily and weekly office cleaning.",
+          "name": "Office cleaning",
+          "pricing": "",
+          "source": {
+            "date": null,
+            "title": "Opportunity page",
+            "url": "https://acme.example"
+          }
+        }
+      ],
+      "overview": {
+        "business_model": "Service contracts",
+        "founded": "(year)",
+        "headquarters": "Cape Town, South Africa",
+        "industry": "Commercial cleaning",
+        "markets": [
+          "South Africa"
+        ],
+        "size": "51-200 employees",
+        "sources": [
+          "date",
+          "title",
+          "url"
+        ],
+        "summary": "Acme Cleaning cleans offices and schools in Cape Town."
+      },
+      "regulation": [
+        "effective",
+        "impact",
+        "jurisdiction",
+        "source",
+        "status",
+        "summary",
+        "title"
+      ],
+      "segments": [
+        {
+          "description": "Corporate campuses and office parks.",
+          "examples": [],
+          "name": "Office parks",
+          "source": {
+            "date": null,
+            "title": "Opportunity page",
+            "url": "https://acme.example"
+          }
+        }
+      ],
+      "trends": [
+        "impact",
+        "source",
+        "summary",
+        "title"
+      ],
+      "updated_at": "(varies)"
+    },
+    "last_run": {
+      "created_at": "(varies)",
+      "error": null,
+      "finished_at": "(varies)",
+      "id": "(varies)",
+      "kind": "discover",
+      "log": [
+        "message",
+        "percent",
+        "stage"
+      ],
+      "progress": {
+        "message": "Found (some) new opportunities",
+        "percent": 100,
+        "stage": "done"
+      },
+      "started_at": "(varies)",
+      "status": "done",
+      "summary": {
+        "expired": "(varies)",
+        "new": "(varies)",
+        "refreshed": "(varies)",
+        "total": "(varies)"
+      },
+      "trigger": "profile"
+    },
+    "profile": {
+      "avoid": "",
+      "goals": "",
+      "headline": "Commercial cleaning for offices and clinics",
+      "industry": "Commercial cleaning",
+      "interests": [
+        "office parks",
+        "schools"
+      ],
+      "languages": [
+        "English"
+      ],
+      "links": [],
+      "location": "Cape Town, South Africa",
+      "organization": "Acme Cleaning",
+      "reach": "national",
+      "research": {
+        "confidence": 0.800000011920929,
+        "researched_at": "(varies)",
+        "sources": null,
+        "summary": "We read Acme Cleaning's website and the web to build its profile."
+      },
+      "seeking": [
+        "sales",
+        "partners"
+      ],
+      "skills": [
+        "office cleaning",
+        "deep cleaning",
+        "hygiene services"
+      ],
+      "stage": "established",
+      "website": "https://acme.example"
+    },
+    "run": null,
+    "settings": {
+      "email_digest": true,
+      "frequency": "weekly",
+      "last_run_at": "(varies)",
+      "next_run_at": "(varies)"
+    },
+    "theme": {
+      "accent": "#c2410c",
+      "credit": "Photo: Mock Photographer 1 · CC0 · via Openverse",
+      "image_url": "/api/theme/image?v=2",
+      "label": "Commercial Cleaning",
+      "source_url": "https://stocksnap.example/photo/b8906bd1-001c-0721-8262-2165cb1c77b2",
+      "status": "ready"
+    },
+    "user": {
+      "business_name": "Acme Cleaning",
+      "created_at": "(varies)",
+      "email": "golden@acme.example",
+      "id": "(varies)",
+      "onboarding": "ready",
+      "website": "https://acme.example"
+    }
+  },
+  "me, review": {
+    "ai": {
+      "bedrock": null,
+      "model": "deepseek-flash",
+      "provider": "deepseek"
+    },
+    "intel": {
+      "competitors": [
+        "difference",
+        "name",
+        "overlap",
+        "source",
+        "summary",
+        "website"
+      ],
+      "confidence": 0.800000011920929,
+      "news": [
+        "source",
+        "summary",
+        "title"
+      ],
+      "offerings": [
+        {
+          "audience": "Office parks",
+          "description": "Daily and weekly office cleaning.",
+          "name": "Office cleaning",
+          "pricing": "",
+          "source": {
+            "date": null,
+            "title": "Opportunity page",
+            "url": "https://acme.example"
+          }
+        }
+      ],
+      "overview": {
+        "business_model": "Service contracts",
+        "founded": "(year)",
+        "headquarters": "Cape Town, South Africa",
+        "industry": "Commercial cleaning",
+        "markets": [
+          "South Africa"
+        ],
+        "size": "51-200 employees",
+        "sources": [
+          "date",
+          "title",
+          "url"
+        ],
+        "summary": "Acme Cleaning cleans offices and schools in Cape Town."
+      },
+      "regulation": [
+        "effective",
+        "impact",
+        "jurisdiction",
+        "source",
+        "status",
+        "summary",
+        "title"
+      ],
+      "segments": [
+        {
+          "description": "Corporate campuses and office parks.",
+          "examples": [],
+          "name": "Office parks",
+          "source": {
+            "date": null,
+            "title": "Opportunity page",
+            "url": "https://acme.example"
+          }
+        }
+      ],
+      "trends": [
+        "impact",
+        "source",
+        "summary",
+        "title"
+      ],
+      "updated_at": "(varies)"
+    },
+    "last_run": {
+      "created_at": "(varies)",
+      "error": null,
+      "finished_at": "(varies)",
+      "id": "(varies)",
+      "kind": "research",
+      "log": [
+        "message",
+        "percent",
+        "stage"
+      ],
+      "progress": {
+        "message": "Your business profile is ready",
+        "percent": 100,
+        "stage": "done"
+      },
+      "started_at": "(varies)",
+      "status": "done",
+      "summary": null,
+      "trigger": "signup"
+    },
+    "profile": {
+      "avoid": "",
+      "goals": "",
+      "headline": "Acme Cleaning provides commercial cleaning for offices and schools",
+      "industry": "Commercial cleaning",
+      "interests": [
+        "office parks",
+        "schools"
+      ],
+      "languages": [
+        "English"
+      ],
+      "links": [],
+      "location": "Cape Town, South Africa",
+      "organization": "Acme Cleaning",
+      "reach": "national",
+      "research": {
+        "confidence": 0.800000011920929,
+        "researched_at": "(varies)",
+        "sources": null,
+        "summary": "We read Acme Cleaning's website and the web to build its profile."
+      },
+      "seeking": [
+        "sales",
+        "funding",
+        "regulation"
+      ],
+      "skills": [
+        "office cleaning",
+        "deep cleaning",
+        "hygiene services"
+      ],
+      "stage": "established",
+      "website": "https://acme.example"
+    },
+    "run": null,
+    "settings": {
+      "email_digest": true,
+      "frequency": "weekly",
+      "last_run_at": null,
+      "next_run_at": null
+    },
+    "theme": {
+      "accent": "#3b5bdb",
+      "credit": null,
+      "image_url": null,
+      "label": "",
+      "source_url": null,
+      "status": "none"
+    },
+    "user": {
+      "business_name": "Acme Cleaning",
+      "created_at": "(varies)",
+      "email": "golden@acme.example",
+      "id": "(varies)",
+      "onboarding": "review",
+      "website": "https://acme.example"
+    }
+  },
+  "meta": {
+    "ai_models": [
+      {
+        "id": "deepseek-flash",
+        "label": "DeepSeek Flash",
+        "note": "Fast and inexpensive. The default.",
+        "provider": "deepseek"
+      },
+      {
+        "id": "deepseek-v4-pro",
+        "label": "DeepSeek V4 Pro",
+        "note": "Deeper reasoning, at about four times the cost.",
+        "provider": "deepseek"
+      },
+      {
+        "id": "",
+        "label": "Claude on Amazon Bedrock",
+        "note": "Runs in your own AWS account, with your model id or inference profile ARN.",
+        "provider": "bedrock"
+      }
+    ],
+    "ai_ready": true,
+    "email_live": false,
+    "frequencies": [
+      {
+        "id": "daily",
+        "label": "Every day"
+      },
+      {
+        "id": "weekly",
+        "label": "Every week"
+      },
+      {
+        "id": "fortnightly",
+        "label": "Every two weeks"
+      },
+      {
+        "id": "monthly",
+        "label": "Every month"
+      },
+      {
+        "id": "off",
+        "label": "Only when I ask"
+      }
+    ],
+    "opportunity_types": [
+      {
+        "hint": "Leads, tenders, RFPs and buying signals",
+        "id": "sales",
+        "label": "Sales & customers"
+      },
+      {
+        "hint": "Partners, resellers, integrations and distribution",
+        "id": "partners",
+        "label": "Partnerships & channels"
+      },
+      {
+        "hint": "Grants, tax incentives, public programmes and investors",
+        "id": "funding",
+        "label": "Funding & incentives"
+      },
+      {
+        "hint": "New rules, deadlines and the demand they create",
+        "id": "regulation",
+        "label": "Regulation & compliance"
+      },
+      {
+        "hint": "New segments, regions, products and competitor gaps",
+        "id": "market",
+        "label": "Market & expansion"
+      },
+      {
+        "hint": "Trade shows, awards, speaking slots and press",
+        "id": "visibility",
+        "label": "Events, awards & media"
+      },
+      {
+        "hint": "Hiring pools, training subsidies and skills programmes",
+        "id": "talent",
+        "label": "Talent & skills"
+      },
+      {
+        "hint": "Suppliers, cost savings and technology",
+        "id": "operations",
+        "label": "Operations & suppliers"
+      },
+      {
+        "hint": "Anything else worth acting on",
+        "id": "other",
+        "label": "Other"
+      }
+    ],
+    "reach": [
+      {
+        "id": "local",
+        "label": "Local"
+      },
+      {
+        "id": "national",
+        "label": "National"
+      },
+      {
+        "id": "international",
+        "label": "International"
+      }
+    ],
+    "stages": [
+      {
+        "id": "startup",
+        "label": "Startup"
+      },
+      {
+        "id": "growth",
+        "label": "Scale-up"
+      },
+      {
+        "id": "established",
+        "label": "Established business"
+      },
+      {
+        "id": "enterprise",
+        "label": "Enterprise"
+      },
+      {
+        "id": "nonprofit",
+        "label": "Non-profit"
+      },
+      {
+        "id": "public",
+        "label": "Public sector"
+      }
+    ],
+    "version": "0.1.0"
+  },
+  "opportunities": {
+    "counts": {
+      "active": "(varies)",
+      "new": "(varies)",
+      "saved": 0
+    },
+    "items": [
+      "action",
+      "category",
+      "deadline",
+      "first_seen_at",
+      "id",
+      "is_new",
+      "location",
+      "organization",
+      "published",
+      "score",
+      "site_icon",
+      "site_name",
+      "source",
+      "status",
+      "summary",
+      "title",
+      "url",
+      "value",
+      "verified",
+      "vote",
+      "why"
+    ],
+    "last_refresh": "(varies)",
+    "next_refresh": "(varies)"
+  },
+  "profile, no headline": {
+    "body": {
+      "profile": {
+        "avoid": "",
+        "goals": "",
+        "headline": "",
+        "industry": "Commercial cleaning",
+        "interests": [
+          "office parks",
+          "schools"
+        ],
+        "languages": [
+          "English"
+        ],
+        "links": [],
+        "location": "Cape Town, South Africa",
+        "organization": "Acme Cleaning",
+        "reach": "national",
+        "research": {
+          "confidence": 0.800000011920929,
+          "researched_at": "(varies)",
+          "sources": null,
+          "summary": "We read Acme Cleaning's website and the web to build its profile."
+        },
+        "seeking": [
+          "sales",
+          "funding",
+          "regulation"
+        ],
+        "skills": [
+          "office cleaning",
+          "deep cleaning",
+          "hygiene services"
+        ],
+        "stage": "established",
+        "website": "https://acme.example"
+      },
+      "run": {
+        "created_at": "(varies)",
+        "error": null,
+        "finished_at": null,
+        "id": "(varies)",
+        "kind": "discover",
+        "log": null,
+        "progress": {
+          "message": "Waiting to start",
+          "percent": 0,
+          "stage": "queued"
+        },
+        "started_at": null,
+        "status": "queued",
+        "summary": null,
+        "trigger": "signup"
+      },
+      "user": {
+        "business_name": "Acme Cleaning",
+        "created_at": "(varies)",
+        "email": "golden@acme.example",
+        "id": "(varies)",
+        "onboarding": "ready",
+        "website": "https://acme.example"
+      }
+    },
+    "status": 200
+  },
+  "profile, saved": {
+    "profile": {
+      "avoid": "",
+      "goals": "",
+      "headline": "Commercial cleaning for offices and clinics",
+      "industry": "Commercial cleaning",
+      "interests": [
+        "office parks",
+        "schools"
+      ],
+      "languages": [
+        "English"
+      ],
+      "links": [],
+      "location": "Cape Town, South Africa",
+      "organization": "Acme Cleaning",
+      "reach": "national",
+      "research": {
+        "confidence": 0.800000011920929,
+        "researched_at": "(varies)",
+        "sources": null,
+        "summary": "We read Acme Cleaning's website and the web to build its profile."
+      },
+      "seeking": [
+        "sales",
+        "partners"
+      ],
+      "skills": [
+        "office cleaning",
+        "deep cleaning",
+        "hygiene services"
+      ],
+      "stage": "established",
+      "website": "https://acme.example"
+    },
+    "user": {
+      "business_name": "Acme Cleaning",
+      "created_at": "(varies)",
+      "email": "golden@acme.example",
+      "id": "(varies)",
+      "onboarding": "ready",
+      "website": "https://acme.example"
+    }
+  },
+  "saved": {
+    "counts": {
+      "active": "(varies)",
+      "new": "(varies)",
+      "saved": 0
+    },
+    "items": null,
+    "last_refresh": "(varies)",
+    "next_refresh": "(varies)"
+  },
+  "set up twice": {
+    "body": {
+      "error": {
+        "code": "conflict",
+        "message": "Your business is already set up. Refresh its intelligence from your page instead."
+      }
+    },
+    "status": 409
+  },
+  "settings": {
+    "settings": {
+      "email_digest": false,
+      "frequency": "monthly",
+      "last_run_at": "(varies)",
+      "next_run_at": "(varies)"
+    }
+  },
+  "signup": {
+    "user": {
+      "business_name": "Acme Cleaning",
+      "created_at": "(varies)",
+      "email": "golden@acme.example",
+      "id": "(varies)",
+      "onboarding": "researching",
+      "website": "https://acme.example"
+    }
+  },
+  "signup, bad email": {
+    "body": {
+      "error": {
+        "code": "validation",
+        "field": "email",
+        "message": "Enter a valid email address."
+      }
+    },
+    "status": 422
+  },
+  "signup, bad website": {
+    "body": {
+      "error": {
+        "code": "validation",
+        "field": "website",
+        "message": "Enter your business's website, like https://example.com."
+      }
+    },
+    "status": 422
+  },
+  "signup, name not text": {
+    "body": {
+      "error": {
+        "code": "validation",
+        "field": "business_name",
+        "message": "Enter your business's name."
+      }
+    },
+    "status": 422
+  },
+  "signup, no name": {
+    "body": {
+      "error": {
+        "code": "validation",
+        "field": "business_name",
+        "message": "Enter your business's name."
+      }
+    },
+    "status": 422
+  },
+  "signup, no website": {
+    "body": {
+      "error": {
+        "code": "validation",
+        "field": "website",
+        "message": "Enter your business's website, like https://example.com."
+      }
+    },
+    "status": 422
+  },
+  "signup, short password": {
+    "body": {
+      "error": {
+        "code": "validation",
+        "field": "password",
+        "message": "Use at least (some) characters for your password."
+      }
+    },
+    "status": 422
+  },
+  "signup, taken": {
+    "body": {
+      "error": {
+        "code": "conflict",
+        "field": "email",
+        "message": "An account with this email already exists. Try signing in instead."
+      }
+    },
+    "status": 409
+  },
+  "steering": {
+    "notes": []
+  }
+}

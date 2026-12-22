@@ -240,6 +240,31 @@ fn blank_or_broken_json_is_retried_then_given_up() {
 }
 
 #[test]
+fn an_answer_written_as_thinking_is_used() {
+    let thought = |reasoning: &str| {
+        json!({
+            "choices": [{ "message": { "content": "", "reasoning_content": reasoning }, "finish_reason": "stop" }],
+            "usage": { "prompt_tokens": 1, "completion_tokens": 1 }
+        })
+        .to_string()
+    };
+    let ask = |base: &str| client(base).chat_json_value(&ChatRequest::new("evaluate", "JSON", "x"));
+    // One reply is enough: a second request would find nobody listening.
+    let (base, rx) = serve(vec![(200, thought(" {\"picks\": [1]} "))]);
+    assert_eq!(ask(&base).unwrap()["picks"][0], 1);
+    assert_eq!(rx.try_iter().count(), 1);
+    // Thinking that only has some JSON in it is no answer.
+    let (base, _rx) = serve(vec![
+        (
+            200,
+            thought("The shape is {\"picks\": []}, so I need to pick."),
+        ),
+        (200, chat_reply("{\"picks\": [2]}")),
+    ]);
+    assert_eq!(ask(&base).unwrap()["picks"][0], 2);
+}
+
+#[test]
 fn truncated_json_doubles_max_tokens() {
     let cut = json!({
         "choices": [{ "message": { "content": "{\"a\": [1, 2" }, "finish_reason": "length" }],
@@ -356,6 +381,39 @@ fn fetch_ok_and_unavailable() {
         Err(Error::BadRequest(400, _))
     ));
     assert_eq!(c.usage().fetches, 1);
+}
+
+#[test]
+fn a_page_that_was_slow_to_fail_is_not_asked_for_again() {
+    let busy = || (503, err_body("busy"));
+    let page = json!({ "title": "Page", "content": "Text" }).to_string();
+    let (base, rx) = serve(vec![busy(), (200, page), busy()]);
+    let quick = client(&base);
+    assert!(quick.fetch("https://example.org/a").is_ok());
+    assert_eq!(rx.try_iter().count(), 2, "a quick failure is");
+
+    let mut cfg = Config::new("sk-test");
+    cfg.base_url = base;
+    cfg.tool_patience = Duration::ZERO;
+    assert!(matches!(
+        Client::new(cfg).fetch("https://example.org/a"),
+        Err(Error::Server(503, _))
+    ));
+    assert_eq!(rx.try_iter().count(), 1);
+}
+
+#[test]
+fn a_page_too_large_to_be_one_is_refused_once() {
+    let huge = json!({ "title": "Page", "content": "x".repeat(17 * 1024 * 1024) }).to_string();
+    let fine = json!({ "title": "Page", "content": "x".repeat(15 * 1024 * 1024) }).to_string();
+    let (base, _rx) = serve(vec![(200, huge), (200, fine)]);
+    let c = client(&base);
+    assert!(matches!(
+        c.fetch("https://example.org/huge"),
+        Err(Error::Unavailable(413, _))
+    ));
+    // The next reply in the script is for the next page: the first wasn't asked for again.
+    assert!(c.fetch("https://example.org/fine").is_ok());
 }
 
 #[test]

@@ -127,7 +127,7 @@ test.describe('signed in', () => {
     await page.goto('/?tab=competitors');
     await page.getByRole('button', { name: 'Refresh intelligence' }).click();
     await expect(page.locator('.refresh-bar')).toContainText('Researching');
-    await expect(page.getByText('Intelligence updated')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('#toasts')).toContainText('Intelligence updated', { timeout: 30_000 });
   });
 
   test('each opportunity offers what the AI agent would do, restricted in the demo and sending nothing', async ({ page }) => {
@@ -228,6 +228,23 @@ test.describe('signed in', () => {
     await expect(page.locator('dialog.drawer').getByRole('switch')).not.toBeChecked();
   });
 
+  test('once emails about new finds are switched on for the site, the switch turns them on and off', async ({ page }) => {
+    await seed(page, 'dashboard');
+    await page.route('**/api/meta', async (route) => {
+      const answer = await route.fetch();
+      await route.fulfill({ response: answer, json: { ...(await answer.json()), email_digests: true } });
+    });
+    await page.goto('/settings');
+    const drawer = page.locator('dialog.drawer'), mail = drawer.getByRole('switch');
+    await expect(mail).toBeChecked(); // a business has them on until it says otherwise
+    await mail.click();
+    await expect(drawer.locator('.saved-flag.is-on')).toBeVisible();
+    await expect(drawer.locator('.restricted')).toHaveCount(0);
+    await page.reload();
+    await page.getByRole('button', { name: 'Settings and account' }).click();
+    await expect(mail).not.toBeChecked();
+  });
+
   test('edit the business profile in a modal', async ({ page }) => {
     await seed(page, 'dashboard');
     await page.goto('/settings');
@@ -236,7 +253,7 @@ test.describe('signed in', () => {
     await expect(modal.getByLabel('Business name')).toHaveValue('Salt & Ember Catering');
     await modal.getByLabel('Goals for the next year').fill('Win three corporate contracts this quarter.');
     await modal.getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.getByText(/Saved\./)).toBeVisible();
+    await expect(page.locator('#toasts')).toContainText('Saved.');
   });
 
   test('no AI model picker or model name anywhere: the header and Settings', async ({ page }) => {

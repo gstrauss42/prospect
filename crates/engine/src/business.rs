@@ -16,7 +16,7 @@ use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use deepseek::{ChatRequest, Page, SearchRequest, SearchResult, Thinking};
-use model::links::{host, is_http_url, normalize_url};
+use model::links::{host, normalize_url};
 use model::text::{squash, truncate};
 use model::{
     Competitor, Intel, NewsItem, Offering, Overview, Profile, Regulation, Research, Segment,
@@ -24,11 +24,12 @@ use model::{
 };
 use serde_json::Value;
 
-use crate::shortlist::clean_url;
+use crate::shortlist::{clean_url, summary};
 use crate::util::{
     Reporter, array, clip, excerpt, list, number, parallel_map, parse_number, public_ip, text,
     with_heartbeat,
 };
+use crate::web::{common_pages, display_url, key_pages, normalize_site, page_links, same_site};
 use crate::{BusinessInput, Ctx, Error, plan, prompt};
 
 /// Key pages read besides the home page.
@@ -41,157 +42,6 @@ const RESULT_CHARS: usize = 450;
 const MAX_RESULTS: usize = 44;
 /// Results asked of each search.
 const RESULTS_PER_SEARCH: u32 = 8;
-
-/// The website as an absolute https URL, or None when it can't be one.
-pub(crate) fn normalize_site(raw: &str) -> Option<String> {
-    let t = raw.trim().trim_end_matches('/');
-    if t.is_empty() {
-        return None;
-    }
-    let url = if t.to_ascii_lowercase().starts_with("http://")
-        || t.to_ascii_lowercase().starts_with("https://")
-    {
-        t.to_string()
-    } else {
-        format!("https://{t}")
-    };
-    is_http_url(&url).then_some(url)
-}
-
-/// Same site: equal hosts, or one a subdomain of the other (www, shop…).
-fn same_site(a: &str, b: &str) -> bool {
-    a == b || a.ends_with(&format!(".{b}")) || b.ends_with(&format!(".{a}"))
-}
-
-/// Links in a Markdown page, absolute, with their anchor text.
-pub(crate) fn page_links(content: &str, base: &str) -> Vec<(String, String)> {
-    let origin = base.split('/').take(3).collect::<Vec<_>>().join("/");
-    let mut out: Vec<(String, String)> = Vec::new();
-    let mut rest = content;
-    while let Some(i) = rest.find("](") {
-        let before = &rest[..i];
-        let anchor = before
-            .rfind('[')
-            .map(|j| squash(&before[j + 1..]))
-            .unwrap_or_default();
-        let after = &rest[i + 2..];
-        let end = after.find([')', ' ', '"', '\n']).unwrap_or(after.len());
-        let raw = after[..end].trim();
-        rest = &after[end.min(after.len())..];
-        if raw.is_empty()
-            || raw.starts_with('#')
-            || raw.starts_with("mailto:")
-            || raw.starts_with("tel:")
-            || raw.starts_with("javascript:")
-        {
-            continue;
-        }
-        let url = if raw.starts_with("http://") || raw.starts_with("https://") {
-            raw.to_string()
-        } else if raw.starts_with("//") {
-            format!("https:{raw}")
-        } else if raw.starts_with('/') {
-            format!("{origin}{raw}")
-        } else {
-            continue;
-        };
-        let url = clean_url(&url);
-        if is_http_url(&url) && !out.iter().any(|(u, _)| u == &url) {
-            out.push((url, truncate(&anchor, 80)));
-        }
-    }
-    out
-}
-
-/// Up to `max` key pages of the same site, one per kind, in order of usefulness.
-pub(crate) fn key_pages(links: &[(String, String)], site: &str, max: usize) -> Vec<String> {
-    const GROUPS: &[&[&str]] = &[
-        &[
-            "about",
-            "company",
-            "who-we-are",
-            "our-story",
-            "wie-wir-sind",
-            "quienes-somos",
-            "nosotros",
-            "ueber-uns",
-        ],
-        &[
-            "product",
-            "service",
-            "solution",
-            "what-we-do",
-            "platform",
-            "features",
-            "offering",
-            "capabilit",
-            "servicios",
-            "leistungen",
-        ],
-        &[
-            "customer",
-            "case-stud",
-            "client",
-            "industries",
-            "sector",
-            "portfolio",
-            "project",
-            "success",
-            "clientes",
-            "referenzen",
-        ],
-        &["pricing", "plans", "price", "precios", "preise"],
-        &["news", "press", "media", "blog", "insights", "noticias"],
-        &[
-            "career",
-            "jobs",
-            "join",
-            "work-with-us",
-            "empleo",
-            "karriere",
-        ],
-    ];
-    let Some(site_host) = host(site) else {
-        return Vec::new();
-    };
-    let home_key = normalize_url(site);
-    let candidates: Vec<&(String, String)> = links
-        .iter()
-        .filter(|(u, _)| host(u).is_some_and(|h| same_site(&h, &site_host)))
-        .filter(|(u, _)| normalize_url(u) != home_key)
-        .filter(|(u, _)| {
-            let l = u.to_ascii_lowercase();
-            ![
-                ".pdf",
-                ".jpg",
-                ".png",
-                ".zip",
-                ".docx",
-                "/login",
-                "/signin",
-                "/cart",
-                "/wp-admin",
-            ]
-            .iter()
-            .any(|x| l.contains(x))
-        })
-        .collect();
-    let mut out: Vec<String> = Vec::new();
-    for words in GROUPS {
-        if out.len() >= max {
-            break;
-        }
-        let hit = candidates.iter().find(|(u, a)| {
-            let path = u.splitn(4, '/').nth(3).unwrap_or("").to_ascii_lowercase();
-            let anchor = a.to_ascii_lowercase();
-            !out.contains(u) && words.iter().any(|w| path.contains(w) || anchor.contains(w))
-        });
-        if let Some((u, _)) = hit {
-            out.push(u.clone());
-        }
-    }
-    out
-}
 
 /// A source the dossier may cite.
 #[derive(Clone, Debug, PartialEq)]
@@ -206,14 +56,14 @@ pub(crate) struct Src {
 }
 
 impl Src {
-    fn source(&self) -> Source {
+    pub(crate) fn source(&self) -> Source {
         Source {
             url: self.url.clone(),
             title: self.title.clone(),
             date: self.date.clone(),
         }
     }
-    fn haystack(&self) -> String {
+    pub(crate) fn haystack(&self) -> String {
         format!("{} {} {}", self.title, self.text, self.url).to_lowercase()
     }
 }
@@ -271,14 +121,15 @@ Reply with json only, in exactly this shape:
  "confidence": 0.8,
  "summary": ""}"#;
 
-fn pages_block(pages: &[(String, Page)]) -> String {
+/// Pages as the models read them: at most `chars` of each, with what `keywords` find further down.
+pub(crate) fn pages_block(pages: &[(String, Page)], chars: usize, keywords: &[&str]) -> String {
     pages
         .iter()
         .map(|(url, p)| {
             format!(
                 "Page {url} - {}\n\"\"\"\n{}\n\"\"\"",
                 truncate(&squash(&p.title), 140),
-                excerpt(&p.content, PAGE_CHARS, &[])
+                excerpt(&p.content, chars, keywords)
             )
         })
         .collect::<Vec<_>>()
@@ -301,7 +152,7 @@ pub(crate) fn profile_request(
         user.push_str("Its website couldn't be read.\n");
     } else {
         user.push_str("Its website:\n");
-        user.push_str(&pages_block(pages));
+        user.push_str(&pages_block(pages, PAGE_CHARS, &[]));
         user.push('\n');
     }
     if !site_results.is_empty() {
@@ -361,7 +212,7 @@ pub(crate) fn intel_request(
 }
 
 /// The source a reference ("S3", "s3", 3) points at.
-fn src_ref<'s>(v: &Value, key: &str, sources: &'s [Src]) -> Option<&'s Src> {
+pub(crate) fn src_ref<'s, S>(v: &Value, key: &str, sources: &'s [S]) -> Option<&'s S> {
     let raw = match v.get(key)? {
         Value::String(s) => s
             .trim()
@@ -569,22 +420,30 @@ pub(crate) fn assemble_profile(
         links,
         languages: list(p, "languages"),
         research: None,
+        ..Default::default()
     }
     .sanitized()
 }
 
-enum Job {
-    Fetch(String),
+/// A page or a search, and the line shown while it runs. An empty line shows nothing.
+pub(crate) enum Job {
+    Fetch(String, String),
     Search(String, String),
 }
 
-enum Done {
+pub(crate) enum Done {
     Page(String, Result<Page, deepseek::Error>),
     Results(String, Result<Vec<SearchResult>, deepseek::Error>),
     Skipped,
 }
 
-fn run_jobs(
+fn page_job(url: String) -> Job {
+    let line = format!("Reading {}", display_url(&url));
+    Job::Fetch(url, line)
+}
+
+/// Pages and searches side by side, each announced as it starts.
+pub(crate) fn run_jobs(
     ctx: &Ctx,
     rep: &Reporter,
     jobs: &[Job],
@@ -600,13 +459,13 @@ fn run_jobs(
         }
         let k = started.fetch_add(1, Ordering::Relaxed);
         let p = pct.0 + ((pct.1 - pct.0) as usize * k / n) as u8;
+        let (Job::Fetch(_, line) | Job::Search(_, line)) = job;
+        if !line.is_empty() {
+            rep.report("researching", line.clone(), p);
+        }
         let out = match job {
-            Job::Fetch(url) => {
-                rep.report("researching", format!("Reading {}", display_url(url)), p);
-                Done::Page(url.clone(), ctx.ai.fetch(url))
-            }
-            Job::Search(q, label) => {
-                rep.report("researching", label.clone(), p);
+            Job::Fetch(url, _) => Done::Page(url.clone(), ctx.ai.fetch(url)),
+            Job::Search(q, _) => {
                 let mut req = SearchRequest::new(q.clone(), RESULTS_PER_SEARCH);
                 req.localization = localization.clone();
                 Done::Results(q.clone(), ctx.ai.search(&req))
@@ -624,21 +483,6 @@ fn run_jobs(
     .into_iter()
     .map(|d| d.unwrap_or(Done::Skipped))
     .collect()
-}
-
-/// "acme.com/about" for the feed.
-fn display_url(url: &str) -> String {
-    let h = host(url).unwrap_or_default();
-    let path = url
-        .splitn(4, '/')
-        .nth(3)
-        .unwrap_or("")
-        .trim_end_matches('/');
-    if path.is_empty() {
-        h
-    } else {
-        truncate(&format!("{h}/{path}"), 60)
-    }
 }
 
 /// Research a business and build its profile and dossier.
@@ -675,7 +519,7 @@ pub(crate) fn run(ctx: &Ctx, input: &BusinessInput) -> Result<(Profile, Intel), 
     );
     let mut jobs: Vec<Job> = Vec::new();
     if let Some(s) = &site {
-        jobs.push(Job::Fetch(s.clone()));
+        jobs.push(page_job(s.clone()));
         jobs.push(Job::Search(
             format!("site:{site_host}"),
             format!("Reading what {site_host} publishes"),
@@ -739,23 +583,10 @@ pub(crate) fn run(ctx: &Ctx, input: &BusinessInput) -> Result<(Profile, Intel), 
                     .map(|r| (clean_url(&r.url), r.title.clone())),
             );
         }
-        // The Fetch API returns text without link targets, so common paths are tried too (a
-        // missing page costs nothing).
-        let origin = s.split('/').take(3).collect::<Vec<_>>().join("/");
-        for path in [
-            "about",
-            "about-us",
-            "products",
-            "services",
-            "solutions",
-            "customers",
-            "pricing",
-        ] {
-            links.push((format!("{origin}/{path}"), path.to_string()));
-        }
+        links.extend(common_pages(s));
         let more: Vec<Job> = key_pages(&links, s, MAX_PAGES)
             .into_iter()
-            .map(Job::Fetch)
+            .map(page_job)
             .collect();
         if !more.is_empty() {
             let pages_word = if more.len() == 1 { "page" } else { "pages" };
@@ -898,16 +729,11 @@ pub(crate) fn run(ctx: &Ctx, input: &BusinessInput) -> Result<(Profile, Intel), 
                 {
                     let own = host(&url)
                         .is_some_and(|h| !site_host.is_empty() && same_site(&h, &site_host));
-                    let summary = if r.summary.trim().is_empty() {
-                        &r.snippet
-                    } else {
-                        &r.summary
-                    };
                     sources.push(Src {
                         url,
                         title: truncate(&squash(&r.title), 160),
                         date: r.date.as_deref().and_then(model::date::ymd_prefix),
-                        text: excerpt(&squash(summary), RESULT_CHARS, &[]),
+                        text: excerpt(&squash(summary(r)), RESULT_CHARS, &[]),
                         own,
                     });
                 }
@@ -989,6 +815,7 @@ pub(crate) fn run(ctx: &Ctx, input: &BusinessInput) -> Result<(Profile, Intel), 
         confidence,
         summary,
         sources: used,
+        missed: Vec::new(),
         researched_at: model::date::now_unix(),
     });
     let profile = profile.sanitized();
@@ -1018,45 +845,6 @@ pub(crate) fn run(ctx: &Ctx, input: &BusinessInput) -> Result<(Profile, Intel), 
 mod tests {
     use super::*;
     use serde_json::json;
-
-    #[test]
-    fn sites_and_links() {
-        assert_eq!(
-            normalize_site("acme.co.za/").as_deref(),
-            Some("https://acme.co.za")
-        );
-        assert_eq!(
-            normalize_site("http://acme.com").as_deref(),
-            Some("http://acme.com")
-        );
-        assert_eq!(normalize_site("not a site"), None);
-        let md = "[Home](/) [About us](/about-us) [Services](https://www.acme.co.za/services) [Blog](https://acme.co.za/blog/) [Mail](mailto:x@y.z) [LinkedIn](https://linkedin.com/company/acme) [Case studies](/case-studies \"t\") [Pricing](#pricing) [PDF](/brochure.pdf)";
-        let links = page_links(md, "https://acme.co.za");
-        assert!(links.contains(&(
-            "https://acme.co.za/about-us".to_string(),
-            "About us".to_string()
-        )));
-        assert!(
-            links
-                .iter()
-                .any(|(u, _)| u == "https://linkedin.com/company/acme")
-        );
-        assert!(!links.iter().any(|(u, _)| u.starts_with("mailto")));
-        let keys = key_pages(&links, "https://acme.co.za", 5);
-        assert_eq!(
-            keys,
-            vec![
-                "https://acme.co.za/about-us",
-                "https://www.acme.co.za/services",
-                "https://acme.co.za/case-studies",
-                "https://acme.co.za/blog/"
-            ]
-        );
-        assert_eq!(
-            display_url("https://acme.co.za/about-us/"),
-            "acme.co.za/about-us"
-        );
-    }
 
     fn src(url: &str, title: &str, text: &str, own: bool) -> Src {
         Src {

@@ -113,11 +113,7 @@ pub fn normalize_url(s: &str) -> Option<String> {
     let path = path.trim_end_matches('/');
     let mut params: Vec<&str> = query
         .split('&')
-        .filter(|p| !p.is_empty())
-        .filter(|p| {
-            let k = p.split('=').next().unwrap_or("").to_ascii_lowercase();
-            !k.starts_with("utm_") && !TRACKING.contains(&k.as_str())
-        })
+        .filter(|p| !p.is_empty() && !is_tracking(p))
         .collect();
     params.sort_unstable();
     params.dedup();
@@ -129,9 +125,73 @@ pub fn normalize_url(s: &str) -> Option<String> {
     Some(key)
 }
 
+/// A parameter that only says where a visitor came from.
+fn is_tracking(param: &str) -> bool {
+    let k = key_of(param);
+    k.starts_with("utm_") || TRACKING.contains(&k.as_str())
+}
+
+fn key_of(param: &str) -> String {
+    param.split('=').next().unwrap_or("").to_ascii_lowercase()
+}
+
+/// The same address without the parameters that only say where a visitor came from. Nothing else
+/// changes.
+pub fn without_tracking(url: &str) -> String {
+    // Good enough to tell that two links are the same page, but a link may need them: "ref" can be a
+    // vacancy's number.
+    const UNSURE: &[&str] = &["ref", "referrer", "source", "src", "si", "share", "spm"];
+    let (base, fragment) = url.split_at(url.find('#').unwrap_or(url.len()));
+    let Some((path, query)) = base.split_once('?') else {
+        return url.to_string();
+    };
+    let goes = |p: &&str| is_tracking(p) && !UNSURE.contains(&key_of(p).as_str());
+    let kept: Vec<&str> = query.split('&').filter(|p| !goes(p)).collect();
+    if kept.is_empty() {
+        format!("{path}{fragment}")
+    } else {
+        format!("{path}?{}{fragment}", kept.join("&"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_lose_other_peoples_tags_and_nothing_else() {
+        for (url, clean) in [
+            (
+                "https://isfap.org.za/?p=6009&utm_source=chatgpt.com",
+                "https://isfap.org.za/?p=6009",
+            ),
+            (
+                "https://villgro.org/Call/?trk=public_post_comment-text",
+                "https://villgro.org/Call/",
+            ),
+            (
+                "https://a.org/x?b=2&fbclid=1&a=1#/jobs/12",
+                "https://a.org/x?b=2&a=1#/jobs/12",
+            ),
+            ("https://a.org/x?b=&c", "https://a.org/x?b=&c"),
+            (
+                "https://jobs.org/v?ref=AB12&UTM_medium=x",
+                "https://jobs.org/v?ref=AB12",
+            ),
+            (
+                "https://a.org/#utm_source=x?utm_source=y",
+                "https://a.org/#utm_source=x?utm_source=y",
+            ),
+            ("https://a.org/x", "https://a.org/x"),
+        ] {
+            assert_eq!(without_tracking(url), clean);
+            assert_eq!(
+                normalize_url(url),
+                normalize_url(clean),
+                "still the same page"
+            );
+        }
+    }
 
     #[test]
     fn validity() {

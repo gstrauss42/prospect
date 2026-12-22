@@ -3,9 +3,11 @@
 //! | What              | Endpoint                         | Billing                          |
 //! |-------------------|----------------------------------|----------------------------------|
 //! | Chat (JSON/vision)| `POST /v1/chat/completions`      | tokens                           |
-//! | Search API        | `POST /v1/tools/search`          | $0.75 per 1,000 non-empty results|
+//! | Search API        | `POST /v1/tools/search`          | $0.75 per 1,000 searches         |
 //! | Fetch API         | `POST /v1/tools/fetch`           | $0.75 per 1,000 pages            |
 //! | Balance           | `GET /user/balance`              | free                             |
+//!
+//! A search costs the same however many results it asks for, and nothing when it finds none.
 //!
 //! Blocking and thread-safe: clone a [`Client`] freely, call it from many threads. Every call
 //! retries what is worth retrying (408, 429, 5xx, network errors, blank JSON), never retries what
@@ -33,6 +35,11 @@ pub const TOOL_CALL_USD: f64 = 0.75 / 1000.0;
 /// How many call records a [`Usage`] keeps (oldest dropped first).
 const MAX_CALL_RECORDS: usize = 200;
 
+/// Bytes read of one reply. A page is text: anything larger isn't one we can use, and eight are
+/// read at once.
+const CHAT_REPLY_MAX: u64 = 64 * 1024 * 1024;
+const TOOL_REPLY_MAX: u64 = 16 * 1024 * 1024;
+
 // ---------------------------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------------------------
@@ -48,6 +55,8 @@ pub struct Config {
     pub chat_timeout: Duration,
     /// Longest one Search or Fetch call may take.
     pub tool_timeout: Duration,
+    /// A Search or Fetch that has taken this long to fail isn't tried again.
+    pub tool_patience: Duration,
     /// Extra attempts after a retryable failure.
     pub max_retries: u32,
     /// First retry delay; doubles each attempt. Tests set it tiny.
@@ -62,6 +71,7 @@ impl Config {
             model: DEFAULT_MODEL.to_string(),
             chat_timeout: Duration::from_secs(300),
             tool_timeout: Duration::from_secs(45),
+            tool_patience: Duration::from_secs(20),
             max_retries: 3,
             retry_base: Duration::from_millis(1000),
         }
@@ -731,9 +741,7 @@ impl Client {
         let mut last = String::new();
         for _ in 0..3 {
             let out = self.chat(&req)?;
-            if let Some(v) = extract_json(&out.content)
-                && (v.is_object() || v.is_array())
-            {
+            if let Some(v) = answer(&out) {
                 return Ok(v);
             }
             last = if out.content.trim().is_empty() {
@@ -950,6 +958,8 @@ impl Client {
         timeout: Duration,
     ) -> std::result::Result<Reply, (Error, u32, u64)> {
         let url = format!("{}{}", self.cfg.base_url, path);
+        let tool = path.starts_with("/v1/tools/");
+        let limit = if tool { TOOL_REPLY_MAX } else { CHAT_REPLY_MAX };
         let payload = body.to_string();
         let started = Instant::now();
         let mut attempt: u32 = 0;
@@ -966,7 +976,9 @@ impl Client {
                 .header("X-Opp-Stage", stage)
                 .send(payload.as_bytes());
             let elapsed = || started.elapsed().as_millis() as u64;
-            let retry_left = attempt <= self.cfg.max_retries;
+            // A page that was slow to fail will be slow again, and someone is waiting.
+            let slow = tool && started.elapsed() >= self.cfg.tool_patience;
+            let retry_left = attempt <= self.cfg.max_retries && !slow;
             match result {
                 Ok(mut resp) => {
                     let status = resp.status().as_u16();
@@ -975,13 +987,12 @@ impl Client {
                         .get("retry-after")
                         .and_then(|v| v.to_str().ok())
                         .and_then(|s| s.trim().parse::<u64>().ok());
-                    let text = match resp
-                        .body_mut()
-                        .with_config()
-                        .limit(64 * 1024 * 1024)
-                        .read_to_string()
-                    {
+                    let text = match resp.body_mut().with_config().limit(limit).read_to_string() {
                         Ok(t) => t,
+                        Err(ureq::Error::BodyExceedsLimit(_)) => {
+                            let e = Error::Unavailable(413, "the page is too large".into());
+                            return Err((e, attempt, elapsed()));
+                        }
                         Err(e) => {
                             if retry_left {
                                 std::thread::sleep(self.backoff(attempt, None));
@@ -1084,6 +1095,17 @@ pub fn clamp_query(q: &str) -> Option<String> {
         _ => cut,
     };
     Some(at_word.trim().to_string())
+}
+
+/// The JSON of a reply. Now and then the model writes its whole answer as its thinking and leaves
+/// the answer itself blank. Asking again would be paid for twice.
+fn answer(out: &ChatOutput) -> Option<Value> {
+    let v = if out.content.trim().is_empty() {
+        serde_json::from_str(out.reasoning.trim()).ok()
+    } else {
+        extract_json(&out.content)
+    };
+    v.filter(|v| v.is_object() || v.is_array())
 }
 
 /// The JSON value in a model reply: the whole text, or inside ``` fences, or the outermost

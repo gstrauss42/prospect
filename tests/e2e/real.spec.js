@@ -160,7 +160,7 @@ test('steering notes, settings and the business profile persist', async ({ page 
   await expect(modal.getByLabel('Business name')).toHaveValue('Settings Test Co');
   await modal.getByLabel('Goals for the next year').fill('Win three corporate contracts this quarter.');
   await modal.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByText(/Saved\./)).toBeVisible();
+  await expect(page.locator('#toasts')).toContainText('Saved.');
   const m = await me(page);
   expect(m.profile.goals).toBe('Win three corporate contracts this quarter.');
   await idle(page);
@@ -254,7 +254,7 @@ test('refresh opportunities and refresh intelligence run to completion', async (
   await expect(page.locator('.card').first()).toBeVisible();
   await page.goto('/?tab=competitors');
   await page.getByRole('button', { name: 'Refresh intelligence' }).click();
-  await expect(page.getByText('Intelligence updated')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('#toasts')).toContainText('Intelligence updated', { timeout: 90_000 });
 });
 
 test('works at phone width with no sideways scrolling', async ({ page }) => {

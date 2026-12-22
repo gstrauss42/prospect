@@ -106,6 +106,7 @@ fn config(bases: Vec<String>, key: &str, domain: &str) -> Config {
         outbox_dir: std::env::temp_dir().join("opportunity-mailer-unused"),
         public_url: "https://prospect.example.org".into(),
         app_name: "Prospect".into(),
+        digests: true,
     }
 }
 

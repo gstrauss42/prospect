@@ -9,6 +9,8 @@
 
 #![allow(dead_code)]
 
+pub mod person;
+
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::{Path, PathBuf};
@@ -45,6 +47,22 @@ impl Env {
 
     /// Like [`Env::start`], with a `.env` file in the server's working directory.
     pub fn start_with_dotenv(extra: &[(&str, &str)], dotenv: Option<&str>) -> Env {
+        let mut env = Env::prepare(extra, dotenv);
+        env.start_server();
+        env
+    }
+
+    /// The server on a database that was already there, given as SQL.
+    pub fn start_on(sql: &str) -> Env {
+        let mut env = Env::prepare(&[], None);
+        std::fs::create_dir_all(env.dir.join("data")).unwrap();
+        env.db().execute_batch(sql).unwrap();
+        env.start_server();
+        env
+    }
+
+    /// Everything but the server: the directory and the mock.
+    fn prepare(extra: &[(&str, &str)], dotenv: Option<&str>) -> Env {
         let n = COUNTER.fetch_add(1, Ordering::SeqCst);
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
             .join(format!("srv-{}-{n}", std::process::id()));
@@ -76,7 +94,6 @@ impl Env {
         env.mock_port = read_port(&mut mock, &mock_log, "listening on http://127.0.0.1:");
         env.mock = Some(mock);
         wait_ready(env.mock_port, "/_health");
-        env.start_server();
         env
     }
 

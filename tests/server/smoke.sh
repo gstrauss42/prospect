@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test: build the release binary, start the mock upstreams and the server, walk the main
-# business flow with curl, then print the binary size and the server's memory use.
+# business flow with curl, then a person's from sign-up to deletion, and print the binary size and the
+# server's memory use.
 #
 #   tests/server/smoke.sh            (ports 9930 mock, 9931 server; no real API is called)
 set -euo pipefail
@@ -90,6 +91,23 @@ json -d '{"kind":"discover"}' "$BASE/api/runs" | field "['run']['status']"
 wait_idle
 ACTIVE_RSS=$(rss_kb)
 PEAK_RSS=$(awk '/VmHWM/ {print $2}' "/proc/$SERVER_PID/status")
+
+step "a person: sign up, confirm, download, delete"
+JAR="$WORK/person"
+json -d '{"kind":"individual","first_name":"Kagiso","about":"A booking app for clinics, nights and weekends. clinicqueue.example","email":"kagiso@mail.example","password":"correct horse battery"}' \
+  "$BASE/api/auth/signup" | field "['user']"
+wait_idle
+json -X PUT -d '{"profile":{"stage":"idea","location":"Randburg, South Africa","seeking":["backing","programmes","tools"],"interests":["healthcare"]}}' \
+  "$BASE/api/profile" | field "['run']['kind']"
+wait_idle
+curl -sS -b "$JAR" "$BASE/api/runs/current" | field "['last_run']['summary']"
+curl -sSf -b "$JAR" -o "$WORK/my-data.json" "$BASE/api/account/export"
+echo "in the download: $(field "['profile']['goals']" <"$WORK/my-data.json")"
+echo "first find: $(field "['finds'][0]['title']" <"$WORK/my-data.json")"
+json -f -X DELETE -d '{"password":"correct horse battery"}' "$BASE/api/account"
+GONE=$(curl -sS -b "$JAR" "$BASE/api/me" | field "['error']['code']")
+echo "after deleting: $GONE"
+[ "$GONE" = "unauthorized" ]
 
 step "graceful shutdown"
 kill -TERM "$SERVER_PID"

@@ -5,11 +5,15 @@
 use std::sync::Mutex;
 use std::sync::mpsc::{Sender, channel};
 
+use model::Audience;
+
 use crate::util::lock;
 use crate::{app, db, util};
 
 pub struct Job {
     pub user_id: Option<i64>,
+    /// Who the account is for. The email service isn't to track a person.
+    pub audience: Audience,
     /// "welcome", "digest" or "reset".
     pub kind: &'static str,
     pub email: mailer::Email,
@@ -54,7 +58,9 @@ impl Queue {
     }
 }
 
-fn deliver(job: Job) {
+fn deliver(mut job: Job) {
+    // In one place, so that no email to a person can forget it.
+    job.email.private = !job.audience.is_business();
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         app().mailer.send(&job.email)
     }));
@@ -83,11 +89,32 @@ fn deliver(job: Job) {
     let logged = db::conn().and_then(|c| {
         c.execute(
             "INSERT INTO emails(user_id, kind, to_addr, subject, delivery, error, created_at) VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-            (job.user_id, job.kind, &job.email.to, &job.email.subject, delivery, error, util::now()),
+            (job.user_id, job.kind, &job.email.to, &job.email.subject, &delivery, error, util::now()),
         )
     });
     if let Err(e) = logged {
-        // The account may have been deleted in the meantime (foreign key); nothing to do.
+        // The account was deleted in the meantime (foreign key), so its email goes too. Only then:
+        // a busy database costs nobody their copy.
+        if db::is_constraint(&e) {
+            remove_copies(delivery.as_slice());
+        }
         debug!("couldn't log an email: {e}");
+    }
+}
+
+/// Delete the copies of emails that went to the outbox: the message and its preview, which share a
+/// name. `deliveries` are values of `emails.delivery`.
+pub fn remove_copies(deliveries: &[String]) {
+    let dir = &app().mailer.config().outbox_dir;
+    for delivery in deliveries {
+        let Some(name) = delivery
+            .strip_prefix("outbox:")
+            .filter(|name| !name.is_empty() && !name.contains(['/', '\\']))
+        else {
+            continue;
+        };
+        for ending in ["eml", "html"] {
+            let _ = std::fs::remove_file(dir.join(name).with_extension(ending));
+        }
     }
 }

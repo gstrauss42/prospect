@@ -8,8 +8,9 @@ use deepseek::{ChatRequest, Thinking};
 use model::{Profile, ThemeHint};
 use serde_json::Value;
 
+use crate::Ctx;
 use crate::util::{clip, list, text, title_case};
-use crate::{Ctx, prompt};
+use crate::voice::voice;
 
 /// WCAG AA for normal text.
 const MIN_CONTRAST: f64 = 4.5;
@@ -625,6 +626,14 @@ fn palette_for(profile: &Profile) -> Option<&'static Palette> {
 
 /// A fitting theme without the model.
 pub fn fallback_theme(profile: &Profile) -> ThemeHint {
+    if let Some(place) = (voice(profile.kind).place_page)(profile) {
+        return ThemeHint {
+            label: place.label,
+            image_queries: place.photos,
+            mood: DEFAULT_MOOD.into(),
+            accent: DEFAULT_ACCENT.into(),
+        };
+    }
     match palette_for(profile) {
         Some(p) => ThemeHint {
             label: p.label.into(),
@@ -638,7 +647,7 @@ pub fn fallback_theme(profile: &Profile) -> ThemeHint {
                 .first()
                 .map(|i| short_label(i))
                 .filter(|l| !l.is_empty())
-                .unwrap_or_else(|| "Business".into());
+                .unwrap_or_else(|| voice(profile.kind).theme_label.into());
             ThemeHint {
                 label,
                 image_queries: DEFAULT_QUERIES.iter().map(|q| q.to_string()).collect(),
@@ -703,7 +712,7 @@ pub(crate) fn readable(hex: &str) -> String {
     to_hex(r, g, b)
 }
 
-const SYSTEM: &str = r##"You art-direct the dashboard of a business-intelligence service for one business. From the business's profile (its industry and what it offers), choose the theme of its page. Reply in json.
+pub(crate) const SYSTEM: &str = r##"You art-direct the dashboard of a business-intelligence service for one business. From the business's profile (its industry and what it offers), choose the theme of its page. Reply in json.
 
 - label: the business's world in 1 to 3 words, title case: "Commercial Cleaning", "Steel Fabrication", "Retail Analytics", "Hospitality".
 - accent: one rich colour as #rrggbb that suits the subject and reads well as text on white (contrast at least 4.5:1, so a mid-to-deep tone; no neon, pastel, grey or near-black).
@@ -714,11 +723,13 @@ Reply with json only, in exactly this shape:
 {"label": "Cooking", "accent": "#c2410c", "image_queries": ["rustic kitchen herbs warm light", "restaurant kitchen at dusk"], "mood": "Warm, earthy light with rustic textures; calm and inviting"}"##;
 
 pub(crate) fn request(today: &str, profile: &Profile) -> ChatRequest {
+    let v = voice(profile.kind);
     let user = format!(
-        "Today is {today}.\n\nThe business:\n{}",
-        prompt::profile_block(profile)
+        "Today is {today}.\n\n{}:\n{}",
+        v.subject,
+        (v.describe_page)(profile)
     );
-    ChatRequest::new("theme", SYSTEM, user)
+    ChatRequest::new("theme", v.theme, user)
         .json()
         .thinking(Thinking::Off)
         .temperature(0.8)
@@ -822,9 +833,17 @@ pub(crate) fn hint(ctx: &Ctx, profile: &Profile) -> ThemeHint {
         return fallback_theme(profile);
     }
     match ctx.ai.chat_json_value(&request(&ctx.today, profile)) {
-        Ok(v) => validate(&v, profile),
+        Ok(v) => named(validate(&v, profile), profile),
         Err(_) => fallback_theme(profile),
     }
+}
+
+/// A page about a place carries its name, whatever the model called it.
+fn named(mut hint: ThemeHint, profile: &Profile) -> ThemeHint {
+    if let Some(place) = (voice(profile.kind).place_page)(profile) {
+        hint.label = place.label;
+    }
+    hint
 }
 
 #[cfg(test)]

@@ -19,6 +19,16 @@ const test = base.test.extend({
   },
 });
 
+// The same for people, whose page also promises to load nothing from anywhere else.
+const testMe = test.extend({
+  page: async ({ page, baseURL }, use) => {
+    const elsewhere = [];
+    page.on('request', (r) => { if (/^(http|ws)s?:/.test(r.url()) && new URL(r.url()).host !== new URL(baseURL).host) elsewhere.push(r.url()); });
+    await use(page);
+    base.expect(elsewhere, 'requests to another host').toEqual([]);
+  },
+});
+
 let n = 0;
 const email = (tag = 'e2e') => `${tag}-${Date.now().toString(36)}-${process.pid}-${++n}@example.com`;
 
@@ -32,7 +42,8 @@ async function isMock(request) {
   } catch { return false; }
 }
 
-// Creates a business account directly in a given state (mock only) and signs the page in.
+// Creates an account directly in a given state (mock only) and signs the page in: a business, or with
+// { kind: 'individual', persona: 'founder' | 'retired', facts: [...] } one of the two people below.
 async function seed(page, state, extra = {}) {
   const r = await page.request.post('/__mock/seed', { data: { state, email: email('seed'), ...extra } });
   base.expect(r.ok()).toBeTruthy();
@@ -49,4 +60,18 @@ async function signUp(page, { name = 'Northwind Studio', site = 'northwind.examp
   return { name, site, mail, password };
 }
 
-module.exports = { test, expect: base.expect, email, isMock, seed, signUp };
+// The two people of the samples, in the words they'd write.
+const KAGISO = { first: 'Kagiso', about: 'A booking app for clinics, nights and weekends. clinicqueue.example' };
+const SAROJ = { first: 'Saroj', about: 'I taught maths for thirty years and I\'m retired. Looking for help paying for my grandson\'s first year at varsity.' };
+
+async function signUpMe(page, { first = KAGISO.first, about = KAGISO.about, mail = email('me'), password = 'correct horse battery' } = {}) {
+  await page.goto('/signup/me');
+  await page.getByLabel('First name').fill(first);
+  await page.getByLabel('What are you working on, or what would help?').fill(about);
+  await page.getByLabel('Email').fill(mail);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  return { first, about, mail, password };
+}
+
+module.exports = { test, testMe, expect: base.expect, email, isMock, seed, signUp, signUpMe, KAGISO, SAROJ };

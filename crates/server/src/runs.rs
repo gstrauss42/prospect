@@ -1,13 +1,18 @@
 //! Background runs: a queue in the `runs` table, `MAX_CONCURRENT_RUNS` worker threads claiming
-//! from it, and the three kinds of run:
+//! from it, and the four kinds of run:
 //!
-//! * `discover`: engine::discover with what the person already has and their steering, then the
+//! * `discover`: engine::discover with what the account already has and its steering, then the
 //!   merge/prune rules of docs/ARCHITECTURE.md ("Applying a discovery") in one transaction with
-//!   the run's completion; the page theme is built in parallel when missing or outdated; a digest
-//!   email goes out when there are new finds.
+//!   the run's completion; the page theme and a person's guide are built in parallel when missing
+//!   or outdated; a digest email goes out when there are new finds.
 //! * `research`: researches the business and drafts its profile and intel dossier (onboarding
 //!   `researching` → `review`, also on failure, with the reason); later runs refresh the intel.
+//!   For a person it drafts the profile from what they wrote ([`draft`]).
+//! * `guide`: builds a person's guide again, and nothing else.
 //! * `theme`: engine::theme_hint + imagery::find_background, bytes stored in `DATA_DIR/themes/`.
+//!
+//! What a run may know about an account is a [`Subject`]: searches and prompts never see who a
+//! person is.
 //!
 //! Progress is kept in memory and written to the run row at most every ~300 ms by a small flusher
 //! thread, so the web client can poll it. Panics are caught per run. At start-up, runs a crash left
@@ -21,12 +26,13 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use model::{KnownOpportunity, Opportunity, Profile, Progress, Steering};
+use model::{Audience, Guide, KnownOpportunity, Opportunity, Profile, Progress, Steering};
 use rusqlite::{Connection, OptionalExtension, Row};
 use serde_json::{Value, json};
 
-use crate::users::{DEFAULT_ACCENT, ThemeRecord, User, subject_key};
+use crate::users::{GuideRecord, ThemeRecord, User, default_accent, guide_key, subject_key};
 use crate::util::{self, lock};
+use crate::words::words;
 use crate::{app, db, mail};
 
 const MAX_ATTEMPTS: i64 = 3;
@@ -36,18 +42,15 @@ const FLUSH_EVERY: Duration = Duration::from_millis(300);
 pub const RUN_TIMEOUT_SECS: i64 = 45 * 60;
 /// Opportunities kept active per person (the rest are pruned, lowest score first).
 const MAX_ACTIVE: i64 = 40;
-/// A scheduled discovery that failed for a passing reason is retried after this long, once.
-const RETRY_AFTER_SECS: i64 = 2 * 3600;
+/// A discovery that failed for a passing reason is tried again after this long, however it was started.
+/// When that is a `retry` which fails as well, the ordinary schedule goes on.
+pub const RETRY_AFTER_SECS: i64 = 2 * 3600;
 /// Runs waiting for the daily spend guard are pushed back this long.
 pub const BUDGET_DELAY_SECS: i64 = 3600;
 
-pub const MSG_NO_AI: &str =
-    "AI isn't configured on this server yet, so we can't search for you right now.";
-const MSG_ACCOUNT: &str = "The AI service needs attention (its key or credit), so this update couldn't run. Your opportunities are safe, and we'll try again later.";
-pub const MSG_BUDGET: &str = "We've reached today's spending limit for searches. We'll pick this up automatically within a day.";
-const MSG_EMPTY: &str = "Your profile is too empty to search with. Add a headline, a few interests or what you're looking for.";
 const MSG_AI_FAILED: &str = "We couldn't reach the search service just now. We'll try again soon.";
-const MSG_RESEARCH_FAILED: &str = "We couldn't finish looking you up just now. You can try again, or fill in your profile yourself.";
+const MSG_GUIDE_FAILED: &str =
+    "We couldn't refresh your guide this time. What you had is still here.";
 const MSG_THEME_FAILED: &str =
     "We couldn't refresh the look of your page just now. Please try again later.";
 const MSG_INTERNAL: &str =
@@ -183,7 +186,10 @@ pub fn enqueue(
     }
     let progress = progress_text(&Progress::new("queued", "Waiting to start", 0));
     let inserted = c.execute(
-        "INSERT INTO runs(user_id, kind, status, trigger, created_at, progress_json, log_json, input_json) VALUES(?1, ?2, 'queued', ?3, ?4, ?5, '[]', ?6)",
+        &format!(
+            "INSERT INTO runs(id, user_id, kind, status, trigger, created_at, progress_json, log_json, input_json) VALUES({}, ?1, ?2, 'queued', ?3, ?4, ?5, '[]', ?6)",
+            db::next_id("runs")
+        ),
         (user_id, kind, trigger, util::now(), progress, input.map(Value::to_string)),
     );
     match inserted {
@@ -229,13 +235,30 @@ pub fn daily_limit(
     Ok((count >= limit).then(|| oldest.map_or(3600, |o| o + 86_400 - now).max(1)))
 }
 
-/// Estimated AI spend of all runs in the last 24 hours, in USD.
+/// Estimated AI spend of all runs in the last 24 hours, in USD, those of deleted accounts included.
 pub fn spent_last_day(c: &Connection) -> rusqlite::Result<f64> {
     c.query_row(
-        "SELECT COALESCE(SUM(json_extract(stats_json, '$.cost_usd')), 0.0) FROM runs WHERE stats_json IS NOT NULL AND COALESCE(finished_at, started_at, created_at) > ?1",
+        "SELECT COALESCE((SELECT SUM(json_extract(stats_json, '$.cost_usd')) FROM runs WHERE stats_json IS NOT NULL AND COALESCE(finished_at, started_at, created_at) > ?1), 0.0) \
+         + COALESCE((SELECT SUM(json_extract(value, '$.usd')) FROM meta WHERE key LIKE 'spent_%' AND json_extract(value, '$.at') > ?1), 0.0)",
         [util::now() - 86_400],
         |r| r.get(0),
     )
+}
+
+/// An account is about to go, and its runs with it: what they cost in the last day still counts,
+/// or deleting an account would lift the limit. Nothing in it says whose it was.
+pub fn keep_spent(c: &Connection, user_id: i64) -> rusqlite::Result<()> {
+    let now = util::now();
+    c.execute(
+        "DELETE FROM meta WHERE key LIKE 'spent_%' AND json_extract(value, '$.at') <= ?1",
+        [now - 86_400],
+    )?;
+    c.execute(
+        "INSERT INTO meta(key, value) SELECT 'spent_' || hex(randomblob(8)), json_object('usd', SUM(json_extract(stats_json, '$.cost_usd')), 'at', ?2) \
+         FROM runs WHERE user_id = ?1 AND stats_json IS NOT NULL AND COALESCE(finished_at, started_at, created_at) > ?3 HAVING COUNT(*) > 0",
+        (user_id, now, now - 86_400),
+    )?;
+    Ok(())
 }
 
 /// True when the daily spend guard says new AI work must wait.
@@ -377,10 +400,31 @@ pub fn recover() -> rusqlite::Result<()> {
         "UPDATE runs SET status = 'queued', attempts = attempts + 1, started_at = NULL, progress_json = ?1 WHERE status = 'running'",
         [&progress],
     )?;
-    let given_up = tx.execute(
-        "UPDATE runs SET status = 'failed', finished_at = ?1, error = ?2, progress_json = ?3 WHERE status = 'queued' AND attempts >= ?4",
-        (util::now(), MSG_ABANDONED, progress_text(&Progress::new("failed", MSG_ABANDONED, 0)), MAX_ATTEMPTS),
-    )?;
+    let given_up: Vec<(i64, String, String)> = tx
+        .prepare(
+            "UPDATE runs SET status = 'failed', finished_at = ?1 WHERE status = 'queued' AND attempts >= ?2 \
+             RETURNING id, kind, (SELECT u.kind FROM users u WHERE u.id = user_id)",
+        )?
+        .query_map((util::now(), MAX_ATTEMPTS), |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    for (id, kind, account) in &given_up {
+        // After research or a draft comes the form, which has nothing to start again.
+        let message = match Audience::parse(account) {
+            Some(account) if kind == "research" => words(account).draft_failed,
+            _ => MSG_ABANDONED,
+        };
+        tx.execute(
+            "UPDATE runs SET error = ?2, progress_json = ?3 WHERE id = ?1",
+            (
+                id,
+                message,
+                progress_text(&Progress::new("failed", message, 0)),
+            ),
+        )?;
+        clear_earlier_feeds(&tx, *id)?;
+    }
     tx.execute(
         "UPDATE users SET onboarding = 'review' WHERE onboarding = 'researching' AND NOT EXISTS \
          (SELECT 1 FROM runs WHERE runs.user_id = users.id AND runs.kind = 'research' AND runs.status IN ('queued', 'running'))",
@@ -389,7 +433,8 @@ pub fn recover() -> rusqlite::Result<()> {
     tx.commit()?;
     if requeued > 0 {
         info!(
-            "recovered {requeued} interrupted run(s) ({given_up} gave up after {MAX_ATTEMPTS} attempts)"
+            "recovered {requeued} interrupted run(s) ({} gave up after {MAX_ATTEMPTS} attempts)",
+            given_up.len()
         );
     }
     Ok(())
@@ -439,18 +484,48 @@ impl From<rusqlite::Error> for RunError {
     }
 }
 
-fn engine_error(e: engine::Error, failed_message: &str) -> RunError {
+/// What an engine error means for the run. `stage`: how far it was, for the log.
+fn engine_error(
+    e: engine::Error,
+    user: &User,
+    run: &RunRow,
+    stage: &str,
+    failed_message: &str,
+) -> RunError {
+    let words = words(user.kind);
     match e {
         engine::Error::Cancelled => RunError::Cancelled,
-        engine::Error::EmptyProfile => RunError::failed(MSG_EMPTY, Retry::No),
-        engine::Error::Ai(e) if e.is_account_problem() => {
-            error!("AI account problem: {e}");
-            RunError::failed(MSG_ACCOUNT, Retry::No)
-        }
+        engine::Error::EmptyProfile => RunError::failed(words.too_empty, Retry::No),
         engine::Error::Ai(e) => {
-            warn!("AI error: {e}");
-            RunError::failed(failed_message, Retry::Soon)
+            log_ai_error(&e, user, run, stage);
+            // It says we'll try again, and of what a person starts only a search is.
+            if e.is_account_problem() && (user.kind.is_business() || run.kind == "discover") {
+                RunError::failed(words.account_problem, Retry::No)
+            } else {
+                RunError::failed(failed_message, Retry::Soon)
+            }
         }
+    }
+}
+
+/// The service's reply can repeat what someone wrote about themselves, so for a person the log only
+/// says where it happened and the status.
+fn log_ai_error(e: &deepseek::Error, user: &User, run: &RunRow, stage: &str) {
+    let what = match user.kind {
+        Audience::Business => e.to_string(),
+        Audience::Individual => {
+            format!(
+                "run {} ({}), {stage}: status {}",
+                run.id,
+                run.kind,
+                e.status()
+            )
+        }
+    };
+    if e.is_account_problem() {
+        error!("AI account problem: {what}");
+    } else {
+        warn!("AI error: {what}");
     }
 }
 
@@ -470,6 +545,7 @@ fn execute(run: RunRow) {
         "discover" => discover(&run, &sink, &cancel),
         "research" => research(&run, &sink, &cancel),
         "theme" => theme(&run, &sink, &cancel),
+        "guide" => guide(&run, &sink, &cancel),
         other => Err(RunError::failed(
             &format!("Unknown kind of run: {other}"),
             Retry::No,
@@ -511,14 +587,15 @@ fn execute(run: RunRow) {
     }
 }
 
-/// Mark a run failed and undo what its kind started: research goes back to `choose`, a failed
-/// scheduled discovery is retried later.
+/// Mark a run failed and undo what its kind started: research goes on to `review`, and a discovery is
+/// tried again later.
 fn fail(run: &RunRow, sink: &Sink, message: &str, retry: Retry) {
-    sink.finish(Progress::new("failed", message, sink.percent()));
     let result = (|| -> rusqlite::Result<bool> {
         let c = db::conn()?;
         let tx = db::write_tx(&c)?;
-        if !finish_row(&tx, run.id, "failed", sink, None, Some(message))? {
+        let message = failure_text(&tx, run.user_id, &run.kind, message)?;
+        sink.finish(Progress::new("failed", message.clone(), sink.percent()));
+        if !finish_row(&tx, run.id, "failed", sink, None, Some(&message))? {
             return Ok(false); // already finished by the watchdog or requeued by a shutdown
         }
         let now = util::now();
@@ -533,9 +610,10 @@ fn fail(run: &RunRow, sink: &Sink, message: &str, retry: Retry) {
                         (run.user_id, now + BUDGET_DELAY_SECS),
                     )?;
                 }
-                Retry::Soon if run.trigger == "schedule" => {
+                // Unless they turned the schedule off while this ran.
+                Retry::Soon if run.trigger != "retry" => {
                     tx.execute(
-                        "UPDATE users SET next_run_at = ?2 WHERE id = ?1 AND onboarding = 'ready'",
+                        "UPDATE users SET next_run_at = ?2 WHERE id = ?1 AND onboarding = 'ready' AND frequency != 'off'",
                         (run.user_id, now + RETRY_AFTER_SECS),
                     )?;
                 }
@@ -551,6 +629,29 @@ fn fail(run: &RunRow, sink: &Sink, message: &str, retry: Retry) {
         Ok(false) => {}
         Err(e) => error!("couldn't record the failure of run {}: {e}", run.id),
     }
+}
+
+/// What a failed run says. Only a search on a schedule is tried again by itself, so nothing else may
+/// promise that.
+pub fn failure_text(
+    c: &Connection,
+    user_id: i64,
+    kind: &str,
+    message: &str,
+) -> rusqlite::Result<String> {
+    let scheduled = "SELECT frequency != 'off' FROM users WHERE id = ?1";
+    let by_itself = kind == "discover"
+        && c.query_row(scheduled, [user_id], |r| r.get(0))
+            .optional()?
+            .unwrap_or(false);
+    if by_itself {
+        return Ok(message.to_string());
+    }
+    let ask = "Please try again later.";
+    Ok(message
+        .replace("We'll try again soon.", ask)
+        .replace("We'll try again later.", ask)
+        .replace(", and we'll try again later.", &format!(". {ask}")))
 }
 
 /// Complete a run row (only if it is still `running`: the watchdog or a shutdown may have taken
@@ -569,11 +670,27 @@ fn finish_row(
          WHERE id = ?1 AND status = 'running'",
         (run_id, status, util::now(), progress, log, stats.map(Value::to_string), error),
     )?;
+    if n == 1 {
+        clear_earlier_feeds(c, run_id)?;
+    }
     Ok(n == 1)
 }
 
+/// Of a person's finished runs only the latest of each kind keeps its feed: ninety days of
+/// "Searching: …" lines would be a diary of what they needed. `run_id` is the one that just
+/// finished.
+pub fn clear_earlier_feeds(c: &Connection, run_id: i64) -> rusqlite::Result<()> {
+    c.prepare_cached(
+        "UPDATE runs SET progress_json = NULL, log_json = NULL WHERE id < ?1 AND log_json IS NOT NULL \
+         AND user_id = (SELECT r.user_id FROM runs r JOIN users u ON u.id = r.user_id WHERE r.id = ?1 AND u.kind = 'individual') \
+         AND kind = (SELECT kind FROM runs WHERE id = ?1)",
+    )?
+    .execute([run_id])?;
+    Ok(())
+}
+
 /// Queue the discovery someone asked for while their previous run was under way.
-fn start_followup(c: &Connection, user_id: i64) -> rusqlite::Result<bool> {
+pub fn start_followup(c: &Connection, user_id: i64) -> rusqlite::Result<bool> {
     let Some(trigger) = app().runs.take_followup(user_id) else {
         return Ok(false);
     };
@@ -608,6 +725,8 @@ struct Sink {
 
 struct SinkState {
     current: Progress,
+    /// The step the run itself is at; `current` can be a side note.
+    stage: String,
     log: VecDeque<Progress>,
     dirty: bool,
     last_write: Option<Instant>,
@@ -619,6 +738,7 @@ impl Sink {
             run_id,
             state: Mutex::new(SinkState {
                 current: Progress::new("starting", "Getting started", 1),
+                stage: "starting".to_string(),
                 log: VecDeque::new(),
                 dirty: false,
                 last_write: None,
@@ -635,8 +755,18 @@ impl Sink {
         lock(&self.state).current.percent
     }
 
-    /// A step of the main pipeline. The percentage only moves forward.
+    fn stage(&self) -> String {
+        lock(&self.state).stage.clone()
+    }
+
+    /// A step of the main pipeline.
     fn report(&self, p: Progress) {
+        lock(&self.state).stage = p.stage.clone();
+        self.show(p);
+    }
+
+    /// The percentage only moves forward.
+    fn show(&self, p: Progress) {
         let mut s = lock(&self.state);
         let percent = p.percent.max(s.current.percent).min(99);
         let p = Progress {
@@ -652,7 +782,7 @@ impl Sink {
     /// A side note from a parallel step (the theme): shown in the feed, keeps the percentage.
     fn note(&self, stage: &str, message: impl Into<String>) {
         let percent = self.percent();
-        self.report(Progress::new(stage, message, percent));
+        self.show(Progress::new(stage, message, percent));
     }
 
     /// The final step (done/failed), which may say 100%.
@@ -738,7 +868,7 @@ fn ai_client(sink: &Sink, user: &User) -> Result<deepseek::Client, RunError> {
     let base = app()
         .ai
         .as_ref()
-        .ok_or_else(|| RunError::failed(MSG_NO_AI, Retry::No))?;
+        .ok_or_else(|| RunError::failed(words(user.kind).no_key, Retry::No))?;
     let ai = crate::ai::client_for(base, user).map_err(|e| RunError::Failed {
         message: format!("Your AI model settings need attention: {e}."),
         retry: Retry::No,
@@ -759,20 +889,60 @@ fn usage_json(u: &deepseek::Usage) -> Value {
     })
 }
 
+/// Without `call.note`, which holds the words searched for.
 fn log_calls(run_id: i64, u: &deepseek::Usage) {
     if util::debug_enabled() {
         for call in &u.calls {
             debug!(
-                "run {run_id}: {} {} status {} attempts {} {}ms in {} out {} {}",
+                "run {run_id}: {} {} status {} attempts {} {}ms in {} out {}",
                 call.kind,
                 call.stage,
                 call.status,
                 call.attempts,
                 call.ms,
                 call.tokens_in,
-                call.tokens_out,
-                call.note
+                call.tokens_out
             );
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// What a run may know
+// ---------------------------------------------------------------------------------------------
+
+/// What a run may know about an account. Every difference between the two kinds is a value that is
+/// simply empty for a business.
+struct Subject {
+    /// For prompts and searches: `engine::private_copy`. A person's has no name, project, links
+    /// or street address.
+    profile: Profile,
+    guard: engine::Guard,
+    /// Finds whose titles must stay out of prompts.
+    hidden: Vec<(String, String)>,
+    /// Fingerprints of the profile as stored. Made from the private copy they would never match,
+    /// and the theme and the guide would be built again by every run.
+    theme_key: String,
+    guide_key: String,
+}
+
+impl Subject {
+    fn of(c: &Connection, user: &User) -> rusqlite::Result<Subject> {
+        let stored = user.profile().sanitized();
+        let (profile, guard) = engine::private_copy(&stored, &user.first_name, &user.email);
+        Ok(Subject {
+            profile,
+            guard,
+            hidden: group_finds(c, user.id, user.kind)?,
+            theme_key: subject_key(&stored),
+            guide_key: guide_key(&stored),
+        })
+    }
+
+    fn for_guide(&self) -> engine::GuideInput {
+        engine::GuideInput {
+            profile: self.profile.clone(),
+            guard: self.guard.clone(),
         }
     }
 }
@@ -786,19 +956,25 @@ fn discover(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunErr
     let user = User::load(&c, run.user_id)?.ok_or(RunError::Gone)?;
     let ai = ai_client(sink, &user)?;
     if over_budget(&c)? {
-        return Err(RunError::failed(MSG_BUDGET, Retry::Budget));
+        return Err(RunError::failed(
+            words(user.kind).limit_waits,
+            Retry::Budget,
+        ));
     }
-    let profile = user.profile().sanitized();
-    if profile.is_empty() {
-        return Err(RunError::failed(MSG_EMPTY, Retry::No));
+    let words = words(user.kind);
+    let subject = Subject::of(&c, &user)?;
+    if subject.profile.is_empty() {
+        return Err(RunError::failed(words.too_empty, Retry::No));
     }
     let mut input = engine::DiscoverInput {
-        profile: profile.clone(),
+        profile: subject.profile.clone(),
         steering: load_steering(&c, user.id)?,
         known: load_known(&c, user.id)?,
         limits: engine::Limits::default(),
         intel: user.intel(),
         context: Vec::new(),
+        guard: subject.guard.clone(),
+        hidden: subject.hidden.clone(),
     };
     let has_connections = c.query_row(
         "SELECT EXISTS(SELECT 1 FROM connections WHERE user_id = ?1 AND status = 'ok')",
@@ -821,7 +997,8 @@ fn discover(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunErr
     }
     let theme_needed = user
         .theme()
-        .is_none_or(|t| t.built_for != subject_key(&profile) || t.fallback || t.image.is_none());
+        .is_none_or(|t| t.built_for != subject.theme_key || t.fallback || t.image.is_none());
+    let guide_needed = guide_due(user.guide().as_ref(), &subject.guide_key, util::now());
     let today = model::date::today();
     sink.report(Progress::new("planning", "Getting ready to search", 2));
 
@@ -834,17 +1011,21 @@ fn discover(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunErr
         cancel,
     };
     let started = Instant::now();
-    let (result, theme) = with_flusher(sink, || {
+    let (result, theme, guide) = with_flusher(sink, || {
         std::thread::scope(|s| {
             let theme = theme_needed.then(|| {
-                s.spawn(|| build_theme_safely(&ai, sink, &user, &profile, &today, cancel))
+                s.spawn(|| build_theme_safely(&ai, sink, &user, &subject, &today, cancel))
+            });
+            let guide = guide_needed.then(|| {
+                s.spawn(|| build_guide_safely(&ai, sink, run, &user, &subject, &today, cancel))
             });
             let result = engine::discover(&ctx, &input);
             let theme = theme.map(|h| h.join().unwrap_or("failed"));
-            (result, theme)
+            let guide = guide.map(|h| h.join().unwrap_or("failed"));
+            (result, theme, guide)
         })
     });
-    let output = result.map_err(|e| engine_error(e, MSG_AI_FAILED))?;
+    let output = result.map_err(|e| engine_error(e, &user, run, &sink.stage(), MSG_AI_FAILED))?;
 
     sink.report(Progress::new("saving", "Saving what we found", 97));
     let tx = db::write_tx(&c)?;
@@ -856,9 +1037,11 @@ fn discover(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunErr
     if still_ours.as_deref() != Some("running") {
         return Err(RunError::Cancelled);
     }
-    let merge = apply_discovery(&tx, run.id, user.id, &output, &today)?;
+    // Read again under the lock: ticks, the schedule and the emails can have changed meanwhile.
+    let user = User::load(&tx, user.id)?.ok_or(RunError::Gone)?;
+    let merge = apply_discovery(&tx, run.id, &user, &output, &today)?;
     let usage = ai.usage();
-    let stats = json!({
+    let mut stats = json!({
         "new": merge.new,
         "refreshed": merge.refreshed,
         "expired": merge.expired,
@@ -869,12 +1052,11 @@ fn discover(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunErr
         "theme": theme.unwrap_or("kept"),
         "seconds": started.elapsed().as_secs(),
     });
-    let message = match merge.new {
-        0 => "Your opportunities are up to date".to_string(),
-        1 => "Found 1 new opportunity".to_string(),
-        n => format!("Found {n} new opportunities"),
-    };
-    sink.finish(Progress::new("done", message, 100));
+    // A business has no guide, and no key for one.
+    if !subject.guide_key.is_empty() {
+        stats["guide"] = json!(guide.unwrap_or("kept"));
+    }
+    sink.finish(Progress::new("done", (words.found)(merge.new), 100));
     finish_row(&tx, run.id, "done", sink, Some(&stats), None)?;
     let now = util::now();
     let next = user.frequency().interval_secs().map(|i| now + i);
@@ -903,6 +1085,7 @@ fn discover(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunErr
 
     let digest_trigger = matches!(run.trigger.as_str(), "schedule" | "manual" | "retry");
     if merge.new > 0
+        && app().mailer.config().digests
         && user.email_digest
         && digest_trigger
         && let Err(e) = send_digest(&c, &user, run.id, merge.total)
@@ -930,6 +1113,24 @@ fn load_known(c: &Connection, user_id: i64) -> rusqlite::Result<Vec<KnownOpportu
         })
     })?;
     rows.collect()
+}
+
+/// The finds a person was shown because of a group they ticked (`Opportunity::for_group`), as SQL.
+/// Their titles stay out of prompts. None for a business.
+fn group_finds(
+    c: &Connection,
+    user_id: i64,
+    kind: model::Audience,
+) -> rusqlite::Result<Vec<(String, String)>> {
+    if kind.is_business() {
+        return Ok(Vec::new());
+    }
+    c.prepare_cached(
+        "SELECT url_key, COALESCE(json_extract(data_json, '$.title'), '') FROM opportunities WHERE user_id = ?1 \
+         AND json_extract(data_json, '$.only_for') IS NOT NULL",
+    )?
+    .query_map([user_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+    .collect()
 }
 
 /// The person's notes and likes/dislikes, most recent first.
@@ -964,20 +1165,45 @@ struct Merge {
 }
 
 /// Upsert the engine's finds and prune, per docs/ARCHITECTURE.md ("Applying a discovery").
+/// `user` as it is now: a tick can have gone while the search ran, and what it brought in must not
+/// arrive after that.
 fn apply_discovery(
     c: &Connection,
     run_id: i64,
-    user_id: i64,
+    user: &User,
     out: &engine::DiscoverOutput,
     today: &str,
 ) -> rusqlite::Result<Merge> {
+    let user_id = user.id;
+    let business = user.kind.is_business();
+    let ticks = user.profile().facts;
     let now = util::now();
+    // Empty for a business.
+    let limited: HashSet<String> = group_finds(c, user_id, user.kind)?
+        .into_iter()
+        .map(|(key, _)| key)
+        .collect();
     let mut returned: HashSet<String> = HashSet::new();
     for opp in &out.opportunities {
-        let Some(opp) = opp.clone().sanitized(today) else {
+        let Some(mut opp) = opp.clone().sanitized(today) else {
             continue;
         };
         let Some(key) = opp.key() else { continue };
+        // A limit stays once it is known, also when this reading of the page missed it: it keeps
+        // the title out of prompts and emails, and takes the find away with the tick.
+        if !opp.for_group() && limited.contains(&key) {
+            let stored: String = c
+                .prepare_cached(
+                    "SELECT data_json FROM opportunities WHERE user_id = ?1 AND url_key = ?2",
+                )?
+                .query_row((user_id, &key), |r| r.get(0))?;
+            opp.only_for = serde_json::from_str::<Opportunity>(&stored)
+                .unwrap_or_default()
+                .only_for;
+        }
+        if !(business || opp.fits(ticks.as_ref())) {
+            continue;
+        }
         if !returned.insert(key.clone()) {
             continue;
         }
@@ -991,8 +1217,8 @@ fn apply_discovery(
         match existing {
             None => {
                 c.prepare_cached(
-                    "INSERT INTO opportunities(user_id, url_key, data_json, score, category, deadline, status, first_seen_run, last_seen_run, first_seen_at, last_seen_at, updated_at) \
-                     VALUES(?1, ?2, ?3, ?4, ?5, ?6, 'active', ?7, ?7, ?8, ?8, ?8)",
+                    &format!("INSERT INTO opportunities(id, user_id, url_key, data_json, score, category, deadline, status, first_seen_run, last_seen_run, first_seen_at, last_seen_at, updated_at) \
+                     VALUES({}, ?1, ?2, ?3, ?4, ?5, ?6, 'active', ?7, ?7, ?8, ?8, ?8)", db::next_id("opportunities")),
                 )?
                 .execute((user_id, &key, &data, opp.score, &opp.category, &opp.deadline, run_id, now))?;
             }
@@ -1003,8 +1229,9 @@ fn apply_discovery(
                 .execute((id, &data, opp.score, &opp.category, &opp.deadline, run_id, now))?;
             }
             // Expired comes back when the engine finds it open again with a future deadline
-            // (sanitized() already dropped past deadlines); dismissed never comes back.
-            Some((id, status)) if status == "expired" && opp.deadline.is_some() => {
+            // (sanitized() already dropped past deadlines). A person's needs none: many good
+            // programmes are open all year. Dismissed never comes back.
+            Some((id, status)) if status == "expired" && (opp.deadline.is_some() || !business) => {
                 c.prepare_cached(
                     "UPDATE opportunities SET status = 'active', data_json = ?2, score = ?3, category = ?4, deadline = ?5, last_seen_run = ?6, last_seen_at = ?7, updated_at = ?7 WHERE id = ?1",
                 )?
@@ -1065,30 +1292,181 @@ fn send_digest(c: &Connection, user: &User, run_id: i64, total: i64) -> rusqlite
     if items.is_empty() {
         return Ok(());
     }
-    let theme = User::load(c, user.id)?
-        .and_then(|u| u.theme())
-        .unwrap_or_default();
-    let label = if theme.label.is_empty() {
-        "Business".to_string()
-    } else {
-        theme.label
-    };
-    let accent = model::sanitize_hex_color(&theme.accent, DEFAULT_ACCENT);
+    let theme = user.theme().unwrap_or_default();
+    let accent = model::sanitize_hex_color(&theme.accent, default_accent(user.kind));
+    let total = total.max(0) as usize;
     let cfg = app().mailer.config();
-    let email = mailer::digest(
-        cfg,
-        &user.business_name,
-        &user.email,
-        &items,
-        total.max(0) as usize,
-        &label,
-        &accent,
-    );
+    let email = match user.kind {
+        Audience::Business => {
+            let label = if theme.label.is_empty() {
+                words(user.kind).page_label
+            } else {
+                &theme.label
+            };
+            mailer::digest(
+                cfg,
+                &user.business_name,
+                &user.email,
+                &items,
+                total,
+                label,
+                &accent,
+            )
+        }
+        // Other people see inboxes: what says something about them is counted and never named.
+        Audience::Individual => {
+            let (personal, shown): (Vec<_>, Vec<_>) =
+                items.into_iter().partition(Opportunity::is_personal);
+            mailer::digest_person(cfg, &user.email, &shown, personal.len(), total, &accent)
+        }
+    };
     app().mail.send(mail::Job {
         user_id: Some(user.id),
+        audience: user.kind,
         kind: "digest",
         email,
     });
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------------------------
+// Guide
+// ---------------------------------------------------------------------------------------------
+
+/// Whether a discovery builds the guide as well: there is none yet, what it depends on changed, it
+/// is a month old, or it came out empty a week ago. `key` is empty for a business, which has none.
+fn guide_due(stored: Option<&GuideRecord>, key: &str, now: i64) -> bool {
+    !key.is_empty()
+        && stored.is_none_or(|r| {
+            let age = now - r.guide.updated_at;
+            r.built_for != key || age > 30 * 86_400 || (r.guide.is_empty() && age > 6 * 86_400)
+        })
+}
+
+/// What goes into `users.guide_json`.
+fn guide_text(guide: Guide, built_for: &str) -> String {
+    let record = GuideRecord {
+        guide: Guide {
+            updated_at: util::now(),
+            ..guide.sanitized()
+        },
+        built_for: built_for.to_string(),
+    };
+    serde_json::to_string(&record).unwrap_or_else(|_| "{}".into())
+}
+
+/// A guide that was built with a tick which has gone since keeps nothing of it.
+fn drop_lost_ticks(c: &Connection, started: &User) -> rusqlite::Result<()> {
+    let Some(user) = User::load(c, started.id)? else {
+        return Ok(());
+    };
+    let (then, now) = (started.profile().facts, user.profile().facts);
+    let gone = |id: &String| !now.as_ref().is_some_and(|ticks| ticks.has(id));
+    if then.iter().flat_map(|ticks| ticks.ids()).any(gone) {
+        crate::users::fit_guide(c, started.id, now.as_ref())?;
+    }
+    Ok(())
+}
+
+/// Build and store the guide beside a discovery, never panicking: "built" or "failed" (for the
+/// stats). It is saved as soon as it is there, so a search that fails afterwards doesn't lose it,
+/// and only while the run is still going.
+fn build_guide_safely(
+    ai: &deepseek::Client,
+    sink: &Sink,
+    run: &RunRow,
+    user: &User,
+    subject: &Subject,
+    today: &str,
+    cancel: &AtomicBool,
+) -> &'static str {
+    const STAGE: &str = "guide";
+    sink.note(
+        STAGE,
+        "Building your guide: who can help, what to claim, key dates",
+    );
+    let ctx = engine::Ctx {
+        ai,
+        // The steps in the feed are the search's.
+        progress: &|_| {},
+        today: today.to_string(),
+        localization: user.last_ip.clone(),
+        cancel,
+    };
+    let built = catch_unwind(AssertUnwindSafe(|| {
+        engine::build_guide(&ctx, &subject.for_guide())
+    }));
+    let guide = match built {
+        Ok(Ok(guide)) => guide,
+        Ok(Err(e)) => {
+            if let engine::Error::Ai(e) = &e {
+                log_ai_error(e, user, run, STAGE);
+            }
+            return "failed";
+        }
+        Err(_) => {
+            error!("guide for user {} panicked", user.id);
+            return "failed";
+        }
+    };
+    let saved = db::conn().and_then(|c| {
+        let tx = db::write_tx(&c)?;
+        let n = tx.execute(
+            "UPDATE users SET guide_json = ?3 WHERE id = ?2 AND EXISTS (SELECT 1 FROM runs WHERE id = ?1 AND status = 'running')",
+            (run.id, user.id, guide_text(guide, &subject.guide_key)),
+        )?;
+        drop_lost_ticks(&tx, user)?;
+        tx.commit()?;
+        Ok(n)
+    });
+    match saved {
+        Ok(1) => "built",
+        Ok(_) => "failed",
+        Err(e) => {
+            warn!("guide for user {}: {e}", user.id);
+            "failed"
+        }
+    }
+}
+
+/// Build the guide again because the person asked, due or not.
+fn guide(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunError> {
+    let c = db::conn()?;
+    let user = User::load(&c, run.user_id)?.ok_or(RunError::Gone)?;
+    let ai = ai_client(sink, &user)?;
+    if over_budget(&c)? {
+        return Err(RunError::failed(MSG_GUIDE_FAILED, Retry::No));
+    }
+    let subject = Subject::of(&c, &user)?;
+    let report = |p: Progress| sink.report(p);
+    let ctx = engine::Ctx {
+        ai: &ai,
+        progress: &report,
+        today: model::date::today(),
+        localization: user.last_ip.clone(),
+        cancel,
+    };
+    let result = with_flusher(sink, || engine::build_guide(&ctx, &subject.for_guide()));
+    let guide = result.map_err(|e| engine_error(e, &user, run, &sink.stage(), MSG_GUIDE_FAILED))?;
+    sink.report(Progress::new("saving", "Saving your guide", 97));
+    let usage = ai.usage();
+    let stats = json!({ "usage": usage_json(&usage), "cost_usd": usage.cost_usd });
+    sink.finish(Progress::new("done", "Your guide is up to date", 100));
+    let tx = db::write_tx(&c)?;
+    if !finish_row(&tx, run.id, "done", sink, Some(&stats), None)? {
+        return Err(RunError::Cancelled);
+    }
+    tx.execute(
+        "UPDATE users SET guide_json = ?2 WHERE id = ?1",
+        (user.id, guide_text(guide, &subject.guide_key)),
+    )?;
+    drop_lost_ticks(&tx, &user)?;
+    let follow = start_followup(&tx, user.id)?;
+    tx.commit()?;
+    if follow {
+        wake_workers();
+    }
+    log_calls(run.id, &usage);
     Ok(())
 }
 
@@ -1101,12 +1479,12 @@ fn build_theme_safely(
     ai: &deepseek::Client,
     sink: &Sink,
     user: &User,
-    profile: &Profile,
+    subject: &Subject,
     today: &str,
     cancel: &AtomicBool,
 ) -> &'static str {
     match catch_unwind(AssertUnwindSafe(|| {
-        build_theme(ai, sink, user, profile, today, cancel)
+        build_theme(ai, sink, user, subject, today, cancel)
     })) {
         Ok(Ok(true)) => "photo",
         Ok(Ok(false)) => "gradient",
@@ -1126,7 +1504,7 @@ fn build_theme(
     ai: &deepseek::Client,
     sink: &Sink,
     user: &User,
-    profile: &Profile,
+    subject: &Subject,
     today: &str,
     cancel: &AtomicBool,
 ) -> Result<bool, String> {
@@ -1139,33 +1517,42 @@ fn build_theme(
         cancel,
     };
     sink.note("theming", "Choosing a look for your page");
-    let hint = engine::theme_hint(&ctx, profile);
+    let hint = engine::theme_hint(&ctx, &subject.profile);
     let label = model::text::truncate(&model::text::squash(&hint.label), 40);
     let label = if label.is_empty() {
-        "Business".to_string()
+        words(user.kind).page_label.to_string()
     } else {
         label
     };
-    let accent = model::sanitize_hex_color(&hint.accent, DEFAULT_ACCENT);
+    let accent = model::sanitize_hex_color(&hint.accent, default_accent(user.kind));
     sink.note("theming", "Looking for a background photo");
     // Never a page without a photo: a live, credited one whenever at all possible, and the
     // built-in photo that fits best only when every attempt failed (the next run tries again).
-    let (background, fallback) = match find_live_photo(ai, user.id, profile, &hint, cancel) {
-        Some(bg) => (bg, false),
+    // Except on a page about where someone lives: a built-in photo would show another place.
+    let live = find_live_photo(ai, user.id, &subject.profile, &hint, cancel);
+    let (background, fallback) = match live {
+        Some(bg) => (Ok(bg), false),
+        None if engine::is_place_page(&subject.profile) => {
+            let has_photo = |t: ThemeRecord| t.image.is_some() && t.built_for == subject.theme_key;
+            if user.theme().is_some_and(has_photo) {
+                return Err("no new photo of the place; it keeps the one it has".into());
+            }
+            (Err(imagery::Error::NothingSuitable), false)
+        }
         None => {
             warn!(
                 "theme for user {}: using a built-in photo until the next run",
                 user.id
             );
-            (imagery::fallback_background(&hint), true)
+            (Ok(imagery::fallback_background(&hint)), true)
         }
     };
     let photo = store_theme(
         user.id,
         label,
         accent,
-        Ok(background),
-        subject_key(profile),
+        background,
+        subject.theme_key.clone(),
         fallback,
     )?;
     sink.note(
@@ -1186,8 +1573,8 @@ const PHOTO_DEADLINE: Duration = Duration::from_secs(60);
 
 /// A live, credited photo for the theme, trying hard before giving up. A source that is down or
 /// rate-limiting gets a short pause and the same searches again; when the AI's photo searches find
-/// nothing usable, broader searches for the industry are tried. Every attempt is logged with what
-/// happened (searches, results, downloads, vision scores), so a failure says why.
+/// nothing usable, broader searches for the industry are tried. Every attempt is logged with how it
+/// ended, never with what was searched for: that can be the town someone lives in.
 fn find_live_photo(
     ai: &deepseek::Client,
     user_id: i64,
@@ -1203,34 +1590,22 @@ fn find_live_photo(
         if cancel.load(Ordering::Relaxed) {
             return None;
         }
-        let (result, report) = imagery::find_background_report(&app().imagery, ai, &current, false);
+        let result = imagery::find_background(&app().imagery, ai, &current);
         let source_trouble = match result {
             Ok(bg) if sniff_image(&bg.bytes).is_some() => {
-                info!(
-                    "theme for user {user_id}: photo found on attempt {attempt}: {}",
-                    report.summary()
-                );
+                info!("theme for user {user_id}: photo found on attempt {attempt}");
                 return Some(bg);
             }
             Ok(_) => {
-                warn!(
-                    "theme for user {user_id}: attempt {attempt} found an unusable image: {}",
-                    report.summary()
-                );
+                warn!("theme for user {user_id}: attempt {attempt} found an unusable image");
                 true
             }
             Err(imagery::Error::Network(_)) => {
-                warn!(
-                    "theme for user {user_id}: attempt {attempt}, image sources unreachable: {}",
-                    report.summary()
-                );
+                warn!("theme for user {user_id}: attempt {attempt}, image sources unreachable");
                 true
             }
             Err(imagery::Error::NothingSuitable) => {
-                warn!(
-                    "theme for user {user_id}: attempt {attempt}, nothing suitable: {}",
-                    report.summary()
-                );
+                warn!("theme for user {user_id}: attempt {attempt}, nothing suitable");
                 false
             }
         };
@@ -1361,13 +1736,13 @@ fn theme(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunError>
     let user = User::load(&c, run.user_id)?.ok_or(RunError::Gone)?;
     let ai = ai_client(sink, &user)?;
     if over_budget(&c)? {
-        return Err(RunError::failed(MSG_BUDGET, Retry::No));
+        return Err(RunError::failed(words(user.kind).limit_asked, Retry::No));
     }
-    let profile = user.profile();
+    let subject = Subject::of(&c, &user)?;
     let today = model::date::today();
     sink.report(Progress::new("theming", "Choosing a look for your page", 5));
     let result = with_flusher(sink, || {
-        build_theme(&ai, sink, &user, &profile, &today, cancel)
+        build_theme(&ai, sink, &user, &subject, &today, cancel)
     });
     let photo = match result {
         Ok(photo) => photo,
@@ -1409,9 +1784,13 @@ fn theme(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunError>
 fn research(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunError> {
     let c = db::conn()?;
     let user = User::load(&c, run.user_id)?.ok_or(RunError::Gone)?;
+    if !user.kind.is_business() {
+        return draft(run, sink, cancel, user);
+    }
     let ai = ai_client(sink, &user)?;
+    let words = words(user.kind);
     if over_budget(&c)? {
-        return Err(RunError::failed(MSG_BUDGET, Retry::No));
+        return Err(RunError::failed(words.limit_draft, Retry::No));
     }
     let hints = run
         .input_json
@@ -1438,7 +1817,8 @@ fn research(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunErr
         cancel,
     };
     let result = with_flusher(sink, || engine::research_business(&ctx, &input));
-    let (found, intel) = result.map_err(|e| engine_error(e, MSG_RESEARCH_FAILED))?;
+    let (found, intel) =
+        result.map_err(|e| engine_error(e, &user, run, &sink.stage(), words.draft_failed))?;
     let mut found = found.sanitized();
     if found.organization.is_empty() {
         found.organization = user.business_name.clone();
@@ -1458,25 +1838,83 @@ fn research(run: &RunRow, sink: &Sink, cancel: &AtomicBool) -> Result<(), RunErr
     let usage = ai.usage();
     let stats = json!({ "confidence": intel.confidence, "usage": usage_json(&usage), "cost_usd": usage.cost_usd });
     let intel_text = serde_json::to_string(&intel).unwrap_or_else(|_| "{}".into());
-    sink.finish(Progress::new("done", "Your business profile is ready", 100));
+    sink.finish(Progress::new("done", words.draft_ready, 100));
     let tx = db::write_tx(&c)?;
     if !finish_row(&tx, run.id, "done", sink, Some(&stats), None)? {
         return Err(RunError::Cancelled);
     }
-    let onboarding: String = tx.query_row(
-        "SELECT onboarding FROM users WHERE id = ?1",
-        [user.id],
-        |r| r.get(0),
-    )?;
-    let profile = if onboarding == "researching" {
+    // Read again under the lock: they may have edited the profile while this ran.
+    let current = User::load(&tx, user.id)?.ok_or(RunError::Gone)?;
+    let profile = if current.onboarding == "researching" {
         found
     } else {
-        fill_empty(user.profile(), found)
+        fill_empty(current.profile(), found)
     };
     let profile_text = serde_json::to_string(&profile).unwrap_or_else(|_| "{}".into());
     tx.execute(
         "UPDATE users SET profile_json = ?2, intel_json = ?3, onboarding = CASE WHEN onboarding = 'researching' THEN 'review' ELSE onboarding END WHERE id = ?1",
         (user.id, &profile_text, &intel_text),
+    )?;
+    let follow = start_followup(&tx, user.id)?;
+    tx.commit()?;
+    if follow {
+        wake_workers();
+    }
+    log_calls(run.id, &usage);
+    Ok(())
+}
+
+/// Draft a person's profile from what they wrote and the pages they linked to, for them to check.
+/// Nobody is looked up by name, and nothing they typed is overwritten.
+fn draft(run: &RunRow, sink: &Sink, cancel: &AtomicBool, user: User) -> Result<(), RunError> {
+    let c = db::conn()?;
+    let ai = ai_client(sink, &user)?;
+    let words = words(user.kind);
+    if over_budget(&c)? {
+        return Err(RunError::failed(words.limit_draft, Retry::No));
+    }
+    sink.report(Progress::new("researching", "Reading what you wrote", 3));
+    let input = engine::PersonInput {
+        profile: user.profile(),
+        guard: engine::Guard::for_draft(&user.first_name, &user.email),
+    };
+    let report = |p: Progress| sink.report(p);
+    let ctx = engine::Ctx {
+        ai: &ai,
+        progress: &report,
+        today: model::date::today(),
+        localization: user.last_ip.clone(),
+        cancel,
+    };
+    let result = with_flusher(sink, || engine::draft_person(&ctx, &input));
+    let mut found = result
+        .map_err(|e| engine_error(e, &user, run, &sink.stage(), words.draft_failed))?
+        .sanitized();
+    if let Some(r) = found.research.as_mut()
+        && r.researched_at <= 0
+    {
+        r.researched_at = util::now();
+    }
+    let usage = ai.usage();
+    let stats = json!({ "usage": usage_json(&usage), "cost_usd": usage.cost_usd });
+    sink.finish(Progress::new("done", words.draft_ready, 100));
+    let tx = db::write_tx(&c)?;
+    if !finish_row(&tx, run.id, "done", sink, Some(&stats), None)? {
+        return Err(RunError::Cancelled);
+    }
+    let current = User::load(&tx, user.id)?.ok_or(RunError::Gone)?;
+    // What the draft read is about this draft, so an earlier note doesn't stand in its way.
+    let current = Profile {
+        research: None,
+        ..current.profile()
+    };
+    let profile = fill_empty(current, found);
+    tx.execute(
+        "UPDATE users SET profile_json = ?2, onboarding = 'review' WHERE id = ?1 AND onboarding = 'researching'",
+        (
+            user.id,
+            serde_json::to_string(&profile).unwrap_or_else(|_| "{}".into()),
+        ),
     )?;
     let follow = start_followup(&tx, user.id)?;
     tx.commit()?;
@@ -1512,6 +1950,9 @@ fn fill_empty(current: Profile, found: Profile) -> Profile {
         links: list(current.links, found.links),
         languages: list(current.languages, found.languages),
         research: current.research.or(found.research),
+        kind: current.kind,
+        registered: current.registered.or(found.registered),
+        facts: current.facts,
     }
     .sanitized()
 }
@@ -1554,5 +1995,110 @@ mod tests {
         assert_eq!(log.len(), LOG_LEN);
         assert_eq!(log.front().unwrap().message, "step 4");
         assert_eq!(log.back().unwrap().message, "step 19");
+    }
+
+    #[test]
+    fn a_guide_is_built_when_it_is_missing_outdated_old_or_empty_for_a_week() {
+        const DAY: i64 = 86_400;
+        let now = 100 * DAY;
+        let guide = |days: i64, empty: bool| GuideRecord {
+            guide: Guide {
+                updated_at: now - days * DAY,
+                people: if empty {
+                    Vec::new()
+                } else {
+                    vec![model::life::Helper::default()]
+                },
+                ..Guide::default()
+            },
+            built_for: "here".to_string(),
+        };
+        assert!(guide_due(None, "here", now));
+        for (days, empty, key, due) in [
+            (30, false, "here", false),
+            (31, false, "here", true),
+            (0, false, "elsewhere", true),
+            (6, true, "here", false),
+            (7, true, "here", true),
+        ] {
+            let stored = guide(days, empty);
+            assert_eq!(
+                guide_due(Some(&stored), key, now),
+                due,
+                "{days} {empty} {key}"
+            );
+        }
+        assert!(!guide_due(None, "", now), "a business has none");
+    }
+
+    fn account(c: &Connection, kind: &str) -> User {
+        let id = c
+            .query_row(
+                "INSERT INTO users(email, password_hash, business_name, kind, created_at) VALUES(hex(randomblob(8)), 'x', '', ?1, 1) RETURNING id",
+                [kind],
+                |r| r.get(0),
+            )
+            .unwrap();
+        User::load(c, id).unwrap().unwrap()
+    }
+
+    /// A search that finds this one page.
+    fn finds(c: &Connection, user: &User, page: Value) {
+        let out = engine::DiscoverOutput {
+            opportunities: vec![serde_json::from_value(page).unwrap()],
+            ..engine::DiscoverOutput::default()
+        };
+        apply_discovery(c, 1, user, &out, "2026-12-22").unwrap();
+    }
+
+    #[test]
+    fn what_expired_without_a_date_comes_back_for_a_person_only() {
+        let c = db::in_memory();
+        let page = |deadline: Option<&str>| json!({ "url": "https://fund.example/apply", "title": "Open all year", "deadline": deadline });
+        for (kind, deadline, status) in [
+            ("individual", None, "active"),
+            ("individual", Some("2099-01-01"), "active"),
+            ("business", None, "expired"),
+            ("business", Some("2099-01-01"), "active"),
+        ] {
+            let user = account(&c, kind);
+            finds(&c, &user, page(None));
+            c.execute("UPDATE opportunities SET status = 'expired'", [])
+                .unwrap();
+            finds(&c, &user, page(deadline));
+            let after: String = c
+                .query_row(
+                    "SELECT status FROM opportunities WHERE user_id = ?1",
+                    [user.id],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert_eq!(after, status, "{kind} {deadline:?}");
+        }
+    }
+
+    #[test]
+    fn a_limit_stays_whatever_a_later_reading_of_the_page_says() {
+        let c = db::in_memory();
+        let page = |title: &str| json!({ "url": "https://fund.example/apply", "title": title });
+        for (status, facts, title) in [
+            // Saved, and the switch is off now: it stays as they saved it.
+            ("saved", Value::Null, "First reading"),
+            // Still ticked: it is brought up to date like any other.
+            ("active", json!(["equity"]), "Second reading"),
+        ] {
+            let mut user = account(&c, "individual");
+            user.profile_json = json!({ "facts": facts }).to_string();
+            finds(&c, &user, page("First reading"));
+            c.execute(
+                "UPDATE opportunities SET status = ?2, data_json = json_set(data_json, '$.only_for', json('[[\"equity\"]]')) WHERE user_id = ?1",
+                (user.id, status),
+            )
+            .unwrap();
+            finds(&c, &user, page("Second reading"));
+            let hidden = group_finds(&c, user.id, user.kind).unwrap();
+            assert_eq!(hidden.len(), 1, "{status}");
+            assert_eq!(hidden[0].1, title);
+        }
     }
 }

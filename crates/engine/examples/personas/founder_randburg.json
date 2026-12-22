@@ -1,0 +1,24 @@
+{
+  "about": "Kagiso, 29, an engineer in Randburg who builds a booking app for clinics at night (founder persona).",
+  "person": {
+    "first_name": "Kagiso",
+    "email": "kagiso@mail.example",
+    "about": "A booking app for clinics, nights and weekends. clinicqueue.example"
+  },
+  "profile": {
+    "kind": "individual",
+    "headline": "Engineer building a booking app for clinics",
+    "stage": "idea",
+    "organization": "Clinic Queue",
+    "website": "https://clinicqueue.example",
+    "registered": false,
+    "industry": "Clinic software",
+    "location": "Randburg, South Africa",
+    "reach": "international",
+    "seeking": ["backing", "programmes", "tools"],
+    "interests": ["healthcare"],
+    "skills": ["Java"],
+    "goals": "A booking app for clinics, nights and weekends. clinicqueue.example",
+    "links": ["https://clinicqueue.example"]
+  }
+}

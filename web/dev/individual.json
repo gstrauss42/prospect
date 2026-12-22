@@ -1,0 +1,431 @@
+{
+  "facts": [
+    {
+      "elsewhere": {
+        "hint": "Youth programmes often stop somewhere between 25 and 35",
+        "label": "Under 35"
+      },
+      "id": "youth",
+      "south_africa": {
+        "hint": "Youth grants, learnerships and first-job programmes mostly stop at 34 or 35",
+        "label": "Under 35"
+      }
+    },
+    {
+      "elsewhere": {
+        "hint": "Older persons’ grants, rebates and concessions",
+        "label": "60 or older"
+      },
+      "id": "senior",
+      "south_africa": {
+        "hint": "Older persons’ grants, rebates and concessions",
+        "label": "60 or older"
+      }
+    },
+    {
+      "elsewhere": {
+        "hint": "Programmes for women, and for businesses women own",
+        "label": "Woman"
+      },
+      "id": "woman",
+      "south_africa": {
+        "hint": "Programmes for women, and for businesses women own",
+        "label": "Woman"
+      }
+    },
+    {
+      "elsewhere": {
+        "hint": "Programmes for groups that have been shut out before",
+        "label": "From an under-represented group"
+      },
+      "id": "equity",
+      "south_africa": {
+        "hint": "For South African citizens, as the B‑BBEE Act defines it",
+        "label": "African, Coloured or Indian (B‑BBEE)"
+      }
+    },
+    {
+      "elsewhere": {
+        "hint": "Programmes, equipment and tax relief for people with disabilities",
+        "label": "Living with a disability"
+      },
+      "id": "disability",
+      "south_africa": {
+        "hint": "Programmes, equipment and tax relief for people with disabilities",
+        "label": "Living with a disability"
+      }
+    },
+    {
+      "elsewhere": {
+        "hint": "Programmes for places with fewer services",
+        "label": "Living in a rural or low-income area"
+      },
+      "id": "township_or_rural",
+      "south_africa": {
+        "hint": "Programmes for townships, villages and small towns",
+        "label": "Living in a township or rural area"
+      }
+    },
+    {
+      "elsewhere": {
+        "hint": "Bursaries and help with an income limit",
+        "label": "On a lower income"
+      },
+      "id": "income",
+      "south_africa": {
+        "hint": "Before tax, everyone at home together. Bursaries and housing help use limits like this",
+        "label": "Household income under R350 000 a year"
+      }
+    }
+  ],
+  "focus_areas": [
+    {
+      "heading": "venture",
+      "hint": "Grants, competitions and investors for an idea or a young company",
+      "id": "backing",
+      "label": "Grants & backers",
+      "short": "Grants"
+    },
+    {
+      "heading": "venture",
+      "hint": "Accelerators, incubators, fellowships, mentors and pitch events",
+      "id": "programmes",
+      "label": "Programmes",
+      "short": "Programmes"
+    },
+    {
+      "heading": "venture",
+      "hint": "Cloud credits, software and workspace that builders get free",
+      "id": "tools",
+      "label": "Free tools",
+      "short": "Free tools"
+    },
+    {
+      "heading": "venture",
+      "hint": "Pilots, small tenders and buyers who take on new suppliers",
+      "id": "customers",
+      "label": "New customers",
+      "short": "Customers"
+    },
+    {
+      "heading": "career",
+      "hint": "Roles, contracts, freelance briefs and part-time work",
+      "id": "work",
+      "label": "Jobs & side work",
+      "short": "Jobs"
+    },
+    {
+      "heading": "career",
+      "hint": "Bursaries, scholarships, learnerships and short courses, for you or your family",
+      "id": "study",
+      "label": "Study & bursaries",
+      "short": "Study"
+    },
+    {
+      "heading": "everyday",
+      "hint": "Refunds, rebates, public grants and benefits you may be owed",
+      "id": "claims",
+      "label": "Money to claim",
+      "short": "Claims"
+    },
+    {
+      "heading": "everyday",
+      "hint": "Housing help, rates rebates, solar and electricity schemes",
+      "id": "home",
+      "label": "Home & energy",
+      "short": "Home"
+    },
+    {
+      "heading": "everyday",
+      "hint": "Free check-ups, clinics and support for carers",
+      "id": "health",
+      "label": "Health & care",
+      "short": "Health"
+    },
+    {
+      "heading": "everyday",
+      "hint": "Volunteering, clubs, arts, sport and small grants for local projects",
+      "id": "community",
+      "label": "Community",
+      "short": "Community"
+    },
+    {
+      "heading": "",
+      "hint": "Anything else worth acting on",
+      "id": "other",
+      "label": "Worth a look",
+      "short": "Worth a look"
+    }
+  ],
+  "headings": [
+    {
+      "id": "venture",
+      "label": "For what you’re building"
+    },
+    {
+      "id": "career",
+      "label": "For work and study"
+    },
+    {
+      "id": "everyday",
+      "label": "For everyday life"
+    }
+  ],
+  "no_stage": [
+    "work",
+    "study",
+    "claims",
+    "community"
+  ],
+  "places": {
+    "after_town": [
+      "north west",
+      "sa",
+      "za",
+      "gp",
+      "wc",
+      "ec",
+      "nc",
+      "nw",
+      "fs",
+      "lp",
+      "mp"
+    ],
+    "south_africa": [
+      "south africa",
+      "rsa",
+      "mzansi",
+      "gauteng",
+      "western cape",
+      "eastern cape",
+      "northern cape",
+      "kwazulu natal",
+      "kzn",
+      "limpopo",
+      "mpumalanga",
+      "free state"
+    ],
+    "towns": [
+      "johannesburg",
+      "joburg",
+      "jozi",
+      "soweto",
+      "pretoria",
+      "tshwane",
+      "cape town",
+      "durban",
+      "ethekwini",
+      "gqeberha",
+      "port elizabeth",
+      "bloemfontein",
+      "polokwane",
+      "mbombela",
+      "nelspruit",
+      "kimberley",
+      "rustenburg",
+      "pietermaritzburg",
+      "stellenbosch",
+      "khayelitsha",
+      "tembisa",
+      "midrand",
+      "sandton",
+      "mthatha",
+      "randburg",
+      "roodepoort",
+      "centurion",
+      "kempton park",
+      "benoni",
+      "boksburg",
+      "germiston",
+      "krugersdorp",
+      "vereeniging",
+      "vanderbijlpark",
+      "emalahleni",
+      "witbank",
+      "secunda",
+      "potchefstroom",
+      "klerksdorp",
+      "mahikeng",
+      "mdantsane",
+      "botshabelo",
+      "tzaneen",
+      "welkom",
+      "upington",
+      "richards bay",
+      "umlazi",
+      "umhlanga",
+      "mamelodi",
+      "soshanguve",
+      "katlehong",
+      "mitchells plain",
+      "bellville",
+      "somerset west",
+      "paarl",
+      "makhanda",
+      "knysna"
+    ]
+  },
+  "reach": [
+    {
+      "id": "local",
+      "label": "Near me"
+    },
+    {
+      "id": "national",
+      "label": "Across the country"
+    },
+    {
+      "id": "international",
+      "label": "Anywhere"
+    }
+  ],
+  "stages": [
+    {
+      "focus": [
+        "backing",
+        "programmes",
+        "tools"
+      ],
+      "founder": true,
+      "headings": [
+        "venture",
+        "career",
+        "everyday"
+      ],
+      "hint": "Nights and weekends, nothing sold yet",
+      "id": "idea",
+      "label": "Working on an idea"
+    },
+    {
+      "focus": [
+        "customers",
+        "backing",
+        "programmes",
+        "tools"
+      ],
+      "founder": true,
+      "headings": [
+        "venture",
+        "career",
+        "everyday"
+      ],
+      "hint": "There’s a product, or people trying it",
+      "id": "building",
+      "label": "Building a startup"
+    },
+    {
+      "focus": [
+        "backing",
+        "programmes",
+        "customers"
+      ],
+      "founder": true,
+      "headings": [
+        "venture",
+        "career",
+        "everyday"
+      ],
+      "hint": "Talking to investors, or applying for startup funding",
+      "id": "raising",
+      "label": "Raising money for a startup"
+    },
+    {
+      "focus": [
+        "customers",
+        "work",
+        "claims"
+      ],
+      "founder": false,
+      "headings": [
+        "venture",
+        "career",
+        "everyday"
+      ],
+      "hint": "Freelance, consulting, a trade or a side business",
+      "id": "self",
+      "label": "Working for myself"
+    },
+    {
+      "focus": [
+        "work",
+        "study",
+        "claims"
+      ],
+      "founder": false,
+      "headings": [
+        "career",
+        "everyday",
+        "venture"
+      ],
+      "hint": "Full-time, part-time or shifts",
+      "id": "job",
+      "label": "In a job"
+    },
+    {
+      "focus": [
+        "work",
+        "study",
+        "claims"
+      ],
+      "founder": false,
+      "headings": [
+        "career",
+        "everyday",
+        "venture"
+      ],
+      "hint": "Between jobs, or after your first",
+      "id": "jobseeking",
+      "label": "Looking for work"
+    },
+    {
+      "focus": [
+        "study",
+        "work",
+        "community"
+      ],
+      "founder": false,
+      "headings": [
+        "career",
+        "everyday",
+        "venture"
+      ],
+      "hint": "College, university or training",
+      "id": "studying",
+      "label": "Studying"
+    },
+    {
+      "focus": [
+        "claims",
+        "study",
+        "health",
+        "home"
+      ],
+      "founder": false,
+      "headings": [
+        "everyday",
+        "career",
+        "venture"
+      ],
+      "hint": "Raising children or caring for someone",
+      "id": "caring",
+      "label": "Looking after family"
+    },
+    {
+      "focus": [
+        "claims",
+        "health",
+        "home",
+        "community"
+      ],
+      "founder": false,
+      "headings": [
+        "everyday",
+        "career",
+        "venture"
+      ],
+      "hint": "Or nearly there",
+      "id": "retired",
+      "label": "Retired"
+    }
+  ]
+}
