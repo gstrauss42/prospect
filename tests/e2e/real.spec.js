@@ -85,7 +85,7 @@ test('every opportunity has an AI agent button that is restricted in the demo an
   page.on('request', (r) => { if (r.method() !== 'GET') writes.push(r.url()); });
   await btn.click();
   await expect(btn).toHaveText('Restricted in demo');
-  await expect(page.locator('#toasts')).toContainText('Restricted in demo. Prospect’s AI agent would');
+  await expect(page.locator('#toasts')).not.toContainText('Restricted');
   expect(writes).toEqual([]);
 });
 

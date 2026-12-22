@@ -151,8 +151,7 @@ test.describe('signed in', () => {
     const btn = agentFor('Request the tender pack');
     await btn.click();
     await expect(btn).toHaveText('Restricted in demo');
-    await expect(page.locator('#toasts')).toContainText('Restricted in demo. Prospect’s AI agent would prepare and submit your bid for “Catering partner wanted');
-    await expect(page.locator('#toasts')).toContainText('Nothing was sent.');
+    await expect(page.locator('#toasts')).not.toContainText('Restricted');
     await expect(btn).toHaveText('Prepare my bid', { timeout: 6000 });
     expect(writes).toEqual([]);
   });
@@ -218,8 +217,11 @@ test.describe('signed in', () => {
     await expect(page).toHaveURL(/\/$/);
     await drawer.getByLabel('Every day').check();
     await expect(drawer.locator('.saved-flag.is-on').first()).toBeVisible();
-    await drawer.getByRole('switch').uncheck();
-    await expect(drawer.getByText('Email isn’t switched on')).toBeVisible();
+    // Email digests are restricted in the demo: the switch says so in place and stays off.
+    await drawer.getByRole('switch').click();
+    await expect(drawer.locator('.restricted')).toHaveText('Restricted in demo');
+    await expect(drawer.getByRole('switch')).not.toBeChecked();
+    await expect(page.locator('#toasts')).not.toContainText('Restricted');
     await page.reload();
     await page.getByRole('button', { name: 'Settings and account' }).click();
     await expect(page.locator('dialog.drawer').getByLabel('Every day')).toBeChecked();

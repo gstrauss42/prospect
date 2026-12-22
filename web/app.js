@@ -1003,13 +1003,11 @@ function agentAction(item) {
   return AGENT[pick(item.action) || pick(item.title) || AGENT_BY_AREA[item.category] || 'handle'];
 }
 function AgentButton(item) {
-  const [label, does] = agentAction(item);
+  const [label] = agentAction(item);
   const text = h('span', { class: 'agent-label', text: label });
   const btn = h('button', { type: 'button', class: 'agent-btn', 'data-action': 'agent', 'data-tip': 'Prospect’s AI agent does this for you' }, icon('spark'), text);
   let timer = 0;
   btn.addEventListener('click', () => {
-    const title = item.title.length > 70 ? `${item.title.slice(0, 69).trimEnd()}…` : item.title;
-    toast(`Restricted in demo. Prospect’s AI agent would ${does(`“${title}”`, item.organization)} and handle the rest. Nothing was sent.`);
     btn.classList.remove('is-denied');
     void btn.offsetWidth; // restart the shake on repeat clicks
     btn.classList.add('is-denied');
@@ -1749,9 +1747,21 @@ function openSettings() {
     return h('label', { class: 'radio' }, input, h('span', { text: fq.label }));
   }));
   const mailFlag = flag();
-  // Email digests are restricted in the demo: the switch stays off and says so, like the agent buttons.
+  // Email digests are restricted in the demo: the switch stays off and says so on the spot, like the
+  // agent buttons, with no pop-up.
+  const DIGEST_HINT = 'A short digest when a refresh turns up something new.';
   const digest = h('input', { type: 'checkbox', role: 'switch', checked: false, id: uid('sw') });
-  digest.addEventListener('click', (e) => { e.preventDefault(); toast('Restricted in demo. Email digests can’t be switched on here. Nothing was sent.'); });
+  const digestHint = h('span', { class: 'hint', text: DIGEST_HINT });
+  let digestTimer = 0;
+  digest.addEventListener('click', (e) => {
+    e.preventDefault();
+    digestHint.replaceChildren(h('span', { class: 'restricted' }, icon('lock'), h('span', { text: 'Restricted in demo' })));
+    digest.classList.remove('is-denied');
+    void digest.offsetWidth; // restart the shake on repeat clicks
+    digest.classList.add('is-denied');
+    clearTimeout(digestTimer);
+    digestTimer = setTimeout(() => { digestHint.textContent = DIGEST_HINT; digest.classList.remove('is-denied'); }, 2600);
+  });
 
   // Account forms, each tucked behind a link until needed.
   function Reveal(label, ic, build, danger) {
@@ -1826,7 +1836,7 @@ function openSettings() {
     h('section', { class: 'set-section' },
       h('div', { class: 'label-row' }, h('h3', { class: 'set-title', text: 'Email' }), mailFlag),
       h('label', { class: 'switch', for: digest.id },
-        h('span', { class: 'switch-text' }, h('b', { text: 'Email me new finds' }), h('span', { class: 'hint', text: 'A short digest when a refresh turns up something new.' })), digest),
+        h('span', { class: 'switch-text' }, h('b', { text: 'Email me new finds' }), digestHint), digest),
       null),
     SHOW_MODEL_PICKER ? h('section', { class: 'set-section' },
       h('h3', { class: 'set-title', text: 'AI model' }),
